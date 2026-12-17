@@ -43,4 +43,22 @@ Il client deve verificare schema, hash e consistenza prima di sostituire la cach
 
 La progettazione e i criteri di accettazione sono tracciati nelle issue di **questa repository**. Ogni sviluppo avviene su branch e pull request qui, con test e revisione. Qualsiasi necessità di esporre nuovi dati si apre separatamente su Atlas, senza toccarne la funzionalità.
 
-**Stato:** repository inizializzata; l'app non è ancora implementata. Riferimento precedente: [opera-atlas#1081](https://github.com/jeckodevelopment/opera-atlas/issues/1081).
+**Stato:** primo scaffold SwiftUI in [PR #2](https://github.com/jeckodevelopment/atlas-iphone/pull/2). È un prototipo tecnico, non un MVP completo né una release: programmi composti, gruppi di produzioni, festival, immagini autorizzate e biglietterie richiedono completamento. Riferimento precedente: [opera-atlas#1081](https://github.com/jeckodevelopment/opera-atlas/issues/1081).
+
+## Avvio in Xcode
+
+Su Mac con Xcode e [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+
+```bash
+brew install xcodegen
+xcodegen generate
+open AtlasIPhone.xcodeproj
+```
+
+Per costruire sul simulatore senza firma:
+
+```bash
+xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+```
+
+La CI GitHub verifica build e XCTest. Il progetto non richiede chiavi Apple per il simulatore.
