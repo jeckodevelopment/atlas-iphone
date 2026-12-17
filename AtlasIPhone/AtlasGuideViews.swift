@@ -1,0 +1,475 @@
+import SwiftUI
+
+struct GuideRootView: View {
+    @EnvironmentObject private var catalogStore: AtlasStore
+    @StateObject private var guideStore = AtlasGuideStore()
+
+    var body: some View {
+        TabView {
+            GuideInScenaView()
+                .tabItem { Label("In scena", systemImage: "calendar") }
+            GuideExploreView()
+                .tabItem { Label("Esplora", systemImage: "magnifyingglass") }
+            GuideFavoritesView()
+                .tabItem { Label("Preferiti", systemImage: "heart") }
+            GuideSettingsView()
+                .tabItem { Label("Impostazioni", systemImage: "gearshape") }
+        }
+        .tint(Color(red: 0.39, green: 0.08, blue: 0.19))
+        .environmentObject(guideStore)
+        .task(id: catalogStore.catalog?.reviewedOn) {
+            if let catalog = catalogStore.catalog {
+                await guideStore.refresh(catalog: catalog)
+            }
+        }
+    }
+}
+
+struct GuideArtworkView: View {
+    let artwork: AtlasArtwork?
+    var height: CGFloat = 88
+
+    var body: some View {
+        Group {
+            if let artwork, let url = URL(string: artwork.url) {
+                AsyncImage(url: url, transaction: Transaction(animation: .easeInOut)) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image.resizable().scaledToFit()
+                    case .failure:
+                        fallback
+                    case .empty:
+                        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    @unknown default:
+                        fallback
+                    }
+                }
+            } else {
+                fallback
+            }
+        }
+        .frame(width: height * 0.82, height: height)
+        .background(Color(red: 0.94, green: 0.92, blue: 0.90))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .accessibilityLabel(artwork?.alt ?? "Immagine non disponibile")
+    }
+
+    private var fallback: some View {
+        Image(systemName: "theatermasks")
+            .font(.title2)
+            .foregroundStyle(Color(red: 0.39, green: 0.08, blue: 0.19))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct GuideEventRow: View {
+    let event: AtlasGuideEvent
+
+    var body: some View {
+        HStack(spacing: 12) {
+            GuideArtworkView(artwork: event.artwork, height: 84)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(event.title).font(.headline)
+                if let composer = event.composer, !composer.isEmpty {
+                    Text(composer).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Text(event.location).font(.caption).lineLimit(2)
+                Label(AtlasDates.label(event.nextDate), systemImage: "calendar")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct GuideInScenaView: View {
+    @EnvironmentObject private var store: AtlasStore
+    @EnvironmentObject private var guideStore: AtlasGuideStore
+    @AppStorage("atlas.preferredCity") private var city = "Tutta Italia"
+    @State private var days = 30
+    @State private var query = ""
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let guide = guideStore.guide {
+                    List {
+                        if store.offline || guideStore.offlineMessage != nil {
+                            Section {
+                                Label(guideStore.offlineMessage ?? "Catalogo offline: verifica date e disponibilità prima di partire.",
+                                      systemImage: "wifi.slash")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                        Section {
+                            Picker("Città", selection: $city) {
+                                Text("Tutta Italia").tag("Tutta Italia")
+                                ForEach(cities(in: guide), id: \.self) { name in Text(name).tag(name) }
+                            }
+                            Picker("Periodo", selection: $days) {
+                                Text("30 giorni").tag(30)
+                                Text("90 giorni").tag(90)
+                                Text("365 giorni").tag(365)
+                            }
+                        }
+                        let events = guide.upcoming(in: days, city: city, matching: query)
+                        Section("Produzioni e programmi · \(events.count)") {
+                            if events.isEmpty {
+                                ContentUnavailableView("Nessuna recita trovata", systemImage: "calendar.badge.exclamationmark",
+                                    description: Text("Prova a cambiare città o periodo."))
+                            } else {
+                                ForEach(events) { event in
+                                    NavigationLink {
+                                        GuideEventDetailView(event: event)
+                                    } label: {
+                                        GuideEventRow(event: event)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else if guideStore.isLoading || store.loading {
+                    ProgressView("Caricamento Atlas…")
+                } else {
+                    ContentUnavailableView("Catalogo non disponibile", systemImage: "wifi.exclamationmark",
+                        description: Text(guideStore.offlineMessage ?? store.message ?? "Controlla la connessione."))
+                }
+            }
+            .navigationTitle("In scena")
+            .searchable(text: $query, prompt: "Opera, compositore o teatro")
+            .toolbar {
+                Button {
+                    Task {
+                        await store.refresh()
+                        if let catalog = store.catalog {
+                            await guideStore.refresh(catalog: catalog)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .disabled(store.loading || guideStore.isLoading)
+                .accessibilityLabel("Aggiorna catalogo")
+            }
+        }
+    }
+
+    private func cities(in guide: AtlasGuide) -> [String] {
+        Array(Set(guide.events.flatMap { $0.dates.map(\.city) })).sorted()
+    }
+}
+
+struct GuideEventDetailView: View {
+    @EnvironmentObject private var store: AtlasStore
+    let event: AtlasGuideEvent
+
+    var body: some View {
+        List {
+            Section {
+                HStack(alignment: .top, spacing: 14) {
+                    GuideArtworkView(artwork: event.artwork, height: 160)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(event.title).font(.title2).fontWeight(.semibold)
+                        if let composer = event.composer, !composer.isEmpty {
+                            Text(composer).foregroundStyle(.secondary)
+                        }
+                        Text(event.location).font(.subheadline)
+                    }
+                }
+                ArtworkCreditsView(artwork: event.artwork)
+            }
+            Section("Rappresentazioni") {
+                ForEach(event.dates) { date in
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(AtlasDates.label(date.localDate)).font(.headline)
+                        Text(date.timeLabel).font(.subheadline).foregroundStyle(.secondary)
+                        Text("\(date.venueName) · \(date.city)").font(.subheadline)
+                        if let source = verifiedURL(date.sourceURL) {
+                            Link("Fonte ufficiale della rappresentazione", destination: source)
+                                .font(.subheadline)
+                        }
+                    }
+                    .padding(.vertical, 5)
+                }
+            }
+            if let link = verifiedURL(event.detailURL) {
+                Section {
+                    Link("Scheda completa su Opera+ Atlas", destination: link)
+                }
+            }
+        }
+        .navigationTitle("In scena")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button {
+                store.toggleFavorite("event", id: event.id)
+            } label: {
+                Image(systemName: store.isFavorite("event", id: event.id) ? "heart.fill" : "heart")
+            }
+            .accessibilityLabel(store.isFavorite("event", id: event.id) ? "Rimuovi dai preferiti" : "Salva tra i preferiti")
+        }
+    }
+}
+
+struct ArtworkCreditsView: View {
+    let artwork: AtlasArtwork?
+
+    var body: some View {
+        if let artwork {
+            VStack(alignment: .leading, spacing: 3) {
+                if let credit = artwork.credit, !credit.isEmpty {
+                    Text("Immagine: " + credit).font(.caption2).foregroundStyle(.secondary)
+                }
+                if let license = artwork.license, !license.isEmpty {
+                    Text("Licenza: " + license).font(.caption2).foregroundStyle(.secondary)
+                }
+                if let link = verifiedURL(artwork.sourceURL) {
+                    Link("Fonte dell'immagine", destination: link).font(.caption2)
+                }
+            }
+        }
+    }
+}
+
+struct GuideExploreView: View {
+    @EnvironmentObject private var guideStore: AtlasGuideStore
+    @State private var selected = "Opere"
+    @State private var search = ""
+    private let categories = ["Opere", "Compositori", "Teatri", "Produzioni", "Festival"]
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let guide = guideStore.guide {
+                    List {
+                        Picker("Categoria", selection: $selected) {
+                            ForEach(categories, id: \.self) { category in Text(category).tag(category) }
+                        }
+                        .pickerStyle(.menu)
+                        if selected == "Produzioni" {
+                            let events = guide.events.filter {
+                                search.isEmpty || $0.title.localizedCaseInsensitiveContains(search)
+                            }
+                            ForEach(events) { event in
+                                NavigationLink { GuideEventDetailView(event: event) } label: { GuideEventRow(event: event) }
+                            }
+                        } else if selected == "Festival" {
+                            ForEach(guide.festivals.filter {
+                                search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)
+                            }) { festival in
+                                NavigationLink {
+                                    GuideFestivalDetailView(festival: festival)
+                                } label: {
+                                    HStack {
+                                        GuideArtworkView(artwork: guide.festivalImages[festival.id], height: 68)
+                                        VStack(alignment: .leading) {
+                                            Text(festival.name).font(.headline)
+                                            Text([festival.city, festival.edition].compactMap { $0 }.joined(separator: " · "))
+                                                .font(.caption).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            let type = selected == "Compositori" ? "composer" :
+                                selected == "Teatri" ? "theatre" : "opera"
+                            ForEach(guide.entities.filter {
+                                $0.type == type && (search.isEmpty ||
+                                    $0.title.localizedCaseInsensitiveContains(search))
+                            }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }) { entity in
+                                NavigationLink {
+                                    GuideEntityDetailView(entity: entity)
+                                } label: {
+                                    HStack {
+                                        GuideArtworkView(artwork: guide.entityImages[entity.type + ":" + entity.id],
+                                            height: 68)
+                                        VStack(alignment: .leading) {
+                                            Text(entity.title).font(.headline)
+                                            if let subtitle = entity.subtitle {
+                                                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    ContentUnavailableView("Catalogo non disponibile", systemImage: "books.vertical")
+                }
+            }
+            .navigationTitle("Esplora")
+            .searchable(text: $search, prompt: "Cerca in Atlas")
+        }
+    }
+}
+
+struct GuideEntityDetailView: View {
+    @EnvironmentObject private var store: AtlasStore
+    @EnvironmentObject private var guideStore: AtlasGuideStore
+    let entity: AtlasPublicEntity
+
+    private var relatedEvents: [AtlasGuideEvent] {
+        guard let guide = guideStore.guide else { return [] }
+        switch entity.type {
+        case "opera":
+            return guide.events.filter { $0.workIDs.contains(entity.id) }
+        case "theatre":
+            return guide.events.filter { $0.dates.contains(where: { $0.venueID == entity.id }) }
+        case "composer":
+            let workIDs = Set((store.catalog?.works ?? []).filter {
+                $0.composer == entity.title
+            }.map(\.id))
+            return guide.events.filter { !$0.workIDs.allSatisfy { !workIDs.contains($0) } }
+        default: return []
+        }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                HStack(alignment: .top) {
+                    GuideArtworkView(artwork: guideStore.guide?.entityImages[entity.type + ":" + entity.id], height: 155)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(entity.title).font(.title2).fontWeight(.semibold)
+                        if let subtitle = entity.subtitle { Text(subtitle).foregroundStyle(.secondary) }
+                    }
+                }
+                ArtworkCreditsView(artwork: guideStore.guide?.entityImages[entity.type + ":" + entity.id])
+            }
+            if !relatedEvents.isEmpty {
+                Section("Prossime rappresentazioni") {
+                    ForEach(relatedEvents) { event in
+                        NavigationLink { GuideEventDetailView(event: event) } label: { GuideEventRow(event: event) }
+                    }
+                }
+            }
+            if let link = verifiedURL(entity.url) {
+                Section { Link("Apri la scheda su Opera+ Atlas", destination: link) }
+            }
+        }
+        .navigationTitle(entity.type == "opera" ? "Opera" : entity.type == "theatre" ? "Teatro" : "Compositore")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button {
+                let key = entity.type == "opera" ? "work" : entity.type == "theatre" ? "venue" : "composer"
+                store.toggleFavorite(key, id: entity.id)
+            } label: {
+                Image(systemName: favorite ? "heart.fill" : "heart")
+            }
+            .accessibilityLabel(favorite ? "Rimuovi dai preferiti" : "Salva tra i preferiti")
+        }
+    }
+
+    private var favorite: Bool {
+        let key = entity.type == "opera" ? "work" : entity.type == "theatre" ? "venue" : "composer"
+        return store.isFavorite(key, id: entity.id)
+    }
+}
+
+struct GuideFestivalDetailView: View {
+    @EnvironmentObject private var guideStore: AtlasGuideStore
+    @EnvironmentObject private var store: AtlasStore
+    let festival: AtlasFestival
+
+    var body: some View {
+        List {
+            Section {
+                HStack(alignment: .top) {
+                    GuideArtworkView(artwork: guideStore.guide?.festivalImages[festival.id], height: 150)
+                    VStack(alignment: .leading) {
+                        Text(festival.name).font(.title2).fontWeight(.semibold)
+                        Text([festival.city, festival.edition].compactMap { $0 }.joined(separator: " · "))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                ArtworkCreditsView(artwork: guideStore.guide?.festivalImages[festival.id])
+                if let text = festival.description { Text(text) }
+            }
+            if let source = verifiedURL(festival.official_url) {
+                Section { Link("Sito ufficiale del festival", destination: source) }
+            }
+        }
+        .navigationTitle("Festival")
+        .toolbar {
+            Button { store.toggleFavorite("festival", id: festival.id) } label: {
+                Image(systemName: store.isFavorite("festival", id: festival.id) ? "heart.fill" : "heart")
+            }
+            .accessibilityLabel("Salva festival")
+        }
+    }
+}
+
+struct GuideFavoritesView: View {
+    @EnvironmentObject private var store: AtlasStore
+    @EnvironmentObject private var guideStore: AtlasGuideStore
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let guide = guideStore.guide {
+                    List {
+                        Section("Spettacoli") {
+                            ForEach(guide.events.filter { store.isFavorite("event", id: $0.id) }) { event in
+                                NavigationLink { GuideEventDetailView(event: event) } label: { GuideEventRow(event: event) }
+                            }
+                        }
+                        Section("Opere, compositori e teatri") {
+                            ForEach(guide.entities.filter {
+                                let key = $0.type == "opera" ? "work" :
+                                    $0.type == "theatre" ? "venue" : "composer"
+                                return ["opera", "theatre", "composer"].contains($0.type) &&
+                                    store.isFavorite(key, id: $0.id)
+                            }) { entity in
+                                NavigationLink(entity.title) { GuideEntityDetailView(entity: entity) }
+                            }
+                        }
+                        Section("Festival") {
+                            ForEach(guide.festivals.filter { store.isFavorite("festival", id: $0.id) }) { festival in
+                                NavigationLink(festival.name) { GuideFestivalDetailView(festival: festival) }
+                            }
+                        }
+                    }
+                } else {
+                    ContentUnavailableView("Catalogo non disponibile", systemImage: "heart")
+                }
+            }
+            .navigationTitle("Preferiti")
+        }
+    }
+}
+
+struct GuideSettingsView: View {
+    @EnvironmentObject private var guideStore: AtlasGuideStore
+    @AppStorage("atlas.preferredCity") private var city = "Tutta Italia"
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Preferenze") {
+                    Picker("Città", selection: $city) {
+                        Text("Tutta Italia").tag("Tutta Italia")
+                        let cities = Set(guideStore.guide?.events.flatMap { $0.dates.map(\.city) } ?? [])
+                        ForEach(cities.sorted(), id: \.self) { name in Text(name).tag(name) }
+                    }
+                }
+                Section("Opera+ Atlas") {
+                    if let reviewed = guideStore.guide?.reviewedOn {
+                        LabeledContent("Catalogo revisionato", value: reviewed)
+                    }
+                    Text("App gratuita e senza pubblicità. I preferiti sono salvati soltanto sull'iPhone.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Link("Privacy e cookie Atlas",
+                        destination: URL(string: "https://opera.plus/atlas/privacy.html")!)
+                }
+            }
+            .navigationTitle("Impostazioni")
+        }
+    }
+}
+
+private func verifiedURL(_ value: String?) -> URL? {
+    guard let value, let url = URL(string: value),
+          url.scheme == "https", url.host != nil else { return nil }
+    return url
+}

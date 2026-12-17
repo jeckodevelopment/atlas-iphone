@@ -1,0 +1,357 @@
+import Foundation
+
+// Additive public catalog companions. Canonical identities are never generated from titles.
+struct AtlasProgramFeed: Decodable {
+    let schema_version: Int
+    let programs: [AtlasProgram]
+}
+
+struct AtlasProgram: Decodable {
+    let id: String
+    let title: String
+    let components: [AtlasProgramComponent]
+    let venue: String
+    let municipality: String
+    let source_url: String?
+    let performances: [AtlasProgramDate]
+}
+struct AtlasProgramComponent: Decodable {
+    let title: String
+    let composer: String?
+    let work_id: String?
+    let legacy_staging_id: String?
+}
+struct AtlasProgramDate: Decodable {
+    let id: String
+    let local_date: String
+    let starts_at: String?
+    let legacy_performance_ids: [String]?
+}
+struct AtlasGroupsFeed: Decodable {
+    let schema_version: Int
+    let groups: [AtlasProductionGroup]
+}
+struct AtlasProductionGroup: Decodable {
+    let id: String
+    let work_id: String
+    let name: String
+    let staging_ids: [String]
+    let official_source: String?
+}
+struct AtlasFestivalFeed: Decodable {
+    let schema_version: Int
+    let festivals: [AtlasFestival]
+}
+struct AtlasFestival: Codable, Identifiable {
+    let id: String
+    let name: String
+    let festival_id: String?
+    let edition: String?
+    let city: String?
+    let description: String?
+    let official_url: String?
+    let staging_ids: [String]?
+    let photo_file: String?
+    let photo_source_url: String?
+    let photo_credit: String?
+    let photo_alt: String?
+}
+struct AtlasPublicImage: Codable {
+    let url: String?
+    let alt: String?
+    let credit: String?
+    let license: String?
+    let source_url: String?
+    let license_url: String?
+    let usage: String?
+    let rights_status: String?
+}
+struct AtlasPublicEntity: Codable, Identifiable {
+    let id: String
+    let type: String
+    let title: String
+    let subtitle: String?
+    let url: String?
+    let image: AtlasPublicImage?
+    let fallback_image: AtlasPublicImage?
+    let work_ids: [String]?
+}
+struct AtlasEntitiesFeed: Decodable {
+    let schema_version: Int
+    let entities: [AtlasPublicEntity]
+}
+struct AtlasPoster: Decodable {
+    let work_id: String?
+    let image_url: String?
+    let source_url: String?
+    let alt: String?
+    let credit: String?
+    let license: String?
+}
+struct AtlasPostersFeed: Decodable {
+    let schema_version: Int
+    let works: [String: AtlasPoster]
+}
+struct AtlasLocalizedImage: Decodable {
+    let path: String?
+    let alt: String?
+    let credit: String?
+    let source_url: String?
+    let license: String?
+    let license_url: String?
+}
+struct AtlasLocalizedFeed: Decodable {
+    let schema_version: Int
+    let works: [String: AtlasLocalizedImage]?
+    let commons: [String: AtlasLocalizedImage]?
+}
+
+struct AtlasArtwork: Codable {
+    let url: String
+    let alt: String
+    let credit: String?
+    let license: String?
+    let sourceURL: String?
+
+    static func allowedURL(_ value: String?) -> String? {
+        guard let value else { return nil }
+        if value.hasPrefix("/atlas/assets/images/") && !value.contains("..") {
+            return "https://opera.plus" + value
+        }
+        guard let url = URL(string: value),
+              url.scheme == "https", url.host != nil else { return nil }
+        return value
+    }
+
+    init?(url: String?, alt: String?, credit: String?, license: String?, sourceURL: String?) {
+        guard let url = Self.allowedURL(url) else { return nil }
+        self.url = url
+        self.alt = alt ?? "Immagine dal catalogo Opera+ Atlas"
+        self.credit = credit
+        self.license = license
+        self.sourceURL = sourceURL
+    }
+}
+
+struct AtlasGuideDate: Codable, Identifiable {
+    let id: String
+    let localDate: String
+    let startsAt: String?
+    let venueName: String
+    let city: String
+    let venueID: String?
+    let sourceURL: String?
+
+    var timeLabel: String {
+        guard let startsAt, startsAt.count >= 16 else { return "Orario da confermare" }
+        let start = startsAt.index(startsAt.startIndex, offsetBy: 11)
+        let end = startsAt.index(start, offsetBy: 5)
+        return "Ore " + String(startsAt[start..<end])
+    }
+}
+struct AtlasGuideEvent: Codable, Identifiable {
+    let id: String
+    let title: String
+    let composer: String?
+    let category: String // program | group | staging
+    let workIDs: [String]
+    let dates: [AtlasGuideDate]
+    let detailURL: String?
+    let artwork: AtlasArtwork?
+
+    var nextDate: String { dates.first?.localDate ?? "" }
+    var location: String {
+        let venues = Set(dates.map { $0.venueName })
+        let cities = Set(dates.map { $0.city })
+        if venues.count == 1, let venue = venues.first, let city = cities.first {
+            return "\(venue) · \(city)"
+        }
+        return "\(venues.count) teatri · \(cities.count) città"
+    }
+}
+
+struct AtlasGuide: Codable {
+    let reviewedOn: String
+    let events: [AtlasGuideEvent]
+    let entities: [AtlasPublicEntity]
+    let festivals: [AtlasFestival]
+    let festivalImages: [String: AtlasArtwork]
+    let entityImages: [String: AtlasArtwork]
+
+    func upcoming(in days: Int, city: String, matching query: String) -> [AtlasGuideEvent] {
+        let start = AtlasDates.today
+        let end = AtlasDates.daysFromToday(days)
+        return events.compactMap { event in
+            let dates = event.dates.filter {
+                $0.localDate >= start && $0.localDate <= end &&
+                (city == "Tutta Italia" || $0.city == city)
+            }
+            guard !dates.isEmpty else { return nil }
+            let filtered = AtlasGuideEvent(id: event.id, title: event.title,
+                composer: event.composer, category: event.category,
+                workIDs: event.workIDs, dates: dates,
+                detailURL: event.detailURL, artwork: event.artwork)
+            let fields = [event.title, event.composer ?? "", event.location]
+            return query.isEmpty || fields.contains(where: {
+                $0.localizedCaseInsensitiveContains(query)
+            }) ? filtered : nil
+        }.sorted { ($0.nextDate, $0.title) < ($1.nextDate, $1.title) }
+    }
+}
+
+enum AtlasGuideAssembler {
+    static func assemble(
+        catalog: AtlasCatalog,
+        programs: [AtlasProgram],
+        groups: [AtlasProductionGroup],
+        festivals: [AtlasFestival],
+        entities: [AtlasPublicEntity],
+        posters: [String: AtlasPoster],
+        localized: AtlasLocalizedFeed?
+    ) -> AtlasGuide {
+        let works = Dictionary(uniqueKeysWithValues: catalog.works.map { ($0.id, $0) })
+        let venues = Dictionary(uniqueKeysWithValues: catalog.venues.map { ($0.id, $0) })
+        let stagings = Dictionary(uniqueKeysWithValues: catalog.stagings.map { ($0.id, $0) })
+        let byStaging = Dictionary(grouping: catalog.performances.filter { !$0.isCancelled }, by: \.staging_id)
+        let entityIndex = Dictionary(uniqueKeysWithValues: entities.map { ($0.type + ":" + $0.id, $0) })
+
+        func posterForWork(_ id: String) -> AtlasArtwork? {
+            if let local = localized?.works?[id],
+               let art = AtlasArtwork(url: local.path, alt: local.alt,
+                   credit: local.credit, license: local.license, sourceURL: local.source_url) {
+                return art
+            }
+            if let poster = posters[id] {
+                return AtlasArtwork(url: poster.image_url, alt: poster.alt,
+                    credit: poster.credit, license: poster.license, sourceURL: poster.source_url)
+            }
+            return nil
+        }
+
+        func entityArt(_ type: String, _ id: String) -> AtlasArtwork? {
+            guard let entity = entityIndex[type + ":" + id] else { return nil }
+            // Respect the exact published image and its credit; no arbitrary image scraping.
+            for image in [entity.image, entity.fallback_image].compactMap({ $0 }) {
+                if image.rights_status == "reuse_not_established" { continue }
+                if let art = AtlasArtwork(url: image.url, alt: image.alt, credit: image.credit,
+                    license: image.license, sourceURL: image.source_url) { return art }
+            }
+            return nil
+        }
+
+        func image(_ type: String, _ id: String, _ workIDs: [String]) -> AtlasArtwork? {
+            if let art = entityArt(type, id) { return art }
+            // A composite program must not inherit one component's poster as if
+            // it represented the entire production.
+            if workIDs.count == 1, let work = workIDs.first {
+                return posterForWork(work) ?? entityArt("opera", work)
+            }
+            return nil
+        }
+
+        var excludedLegacyIDs = Set<String>()
+        var excludedStagingDates = Set<String>()
+        var events: [AtlasGuideEvent] = []
+        let today = AtlasDates.today
+
+        // Programmes are the presentation identity for their complete bill,
+        // not multiple independent performances of component works.
+        for program in programs {
+            let ids = Array(Set(program.components.compactMap(\.work_id))).sorted()
+            let dates = program.performances.filter { AtlasDates.isValid($0.local_date) }
+                .map { p -> AtlasGuideDate in
+                    for legacy in p.legacy_performance_ids ?? [] { excludedLegacyIDs.insert(legacy) }
+                    for c in program.components {
+                        if let stage = c.legacy_staging_id {
+                            excludedStagingDates.insert(stage + "|" + p.local_date)
+                        }
+                    }
+                    return AtlasGuideDate(id: p.id, localDate: p.local_date,
+                        startsAt: p.starts_at, venueName: program.venue,
+                        city: program.municipality, venueID: nil,
+                        sourceURL: program.source_url)
+                }
+                .filter { $0.localDate >= today }
+                .sorted { ($0.localDate, $0.startsAt ?? "") < ($1.localDate, $1.startsAt ?? "") }
+            guard !dates.isEmpty else { continue }
+            let composers = Array(Set(program.components.compactMap(\.composer))).sorted()
+            events.append(AtlasGuideEvent(id: program.id, title: program.title,
+                composer: composers.joined(separator: " / "),
+                category: "program", workIDs: ids, dates: dates,
+                detailURL: entityIndex["production:" + program.id]?.url,
+                artwork: image("production", program.id, ids)))
+        }
+
+        func datesForStage(_ id: String) -> [AtlasGuideDate] {
+            guard let stage = stagings[id], let venue = venues[stage.venue_id] else { return [] }
+            return (byStaging[id] ?? []).filter {
+                !excludedLegacyIDs.contains($0.id) &&
+                !excludedStagingDates.contains(id + "|" + $0.local_date) &&
+                $0.local_date >= today
+            }.map { p in
+                AtlasGuideDate(id: p.id, localDate: p.local_date,
+                    startsAt: p.time_known == true ? p.starts_at : nil,
+                    venueName: venue.display_name ?? venue.name,
+                    city: venue.city, venueID: venue.id, sourceURL: p.source_url)
+            }
+        }
+
+        let groupedStageIDs = Set(groups.flatMap(\.staging_ids))
+        for group in groups {
+            let dates = group.staging_ids.flatMap(datesForStage)
+                .sorted { ($0.localDate, $0.startsAt ?? "") < ($1.localDate, $1.startsAt ?? "") }
+            guard !dates.isEmpty else { continue }
+            let work = works[group.work_id]
+            events.append(AtlasGuideEvent(id: group.id, title: group.name,
+                composer: work?.composer, category: "group", workIDs: [group.work_id],
+                dates: dates, detailURL: entityIndex["production:" + group.id]?.url,
+                artwork: image("production", group.id, [group.work_id])))
+        }
+
+        for stage in catalog.stagings where !groupedStageIDs.contains(stage.id) {
+            let dates = datesForStage(stage.id)
+                .sorted { ($0.localDate, $0.startsAt ?? "") < ($1.localDate, $1.startsAt ?? "") }
+            guard let work = works[stage.work_id], !dates.isEmpty else { continue }
+            let fallbackURL = stage.url.flatMap { path -> String? in
+                guard path.hasPrefix("/"), !path.hasPrefix("//") else { return nil }
+                return "https://opera.plus/atlas" + path
+            }
+            events.append(AtlasGuideEvent(id: stage.id, title: work.title,
+                composer: work.composer, category: "staging", workIDs: [work.id],
+                dates: dates, detailURL: entityIndex["production:" + stage.id]?.url ?? fallbackURL,
+                artwork: image("production", stage.id, [work.id])))
+        }
+        events.sort { ($0.nextDate, $0.title) < ($1.nextDate, $1.title) }
+
+        var artForEntities: [String: AtlasArtwork] = [:]
+        for entity in entities {
+            let art = entity.type == "opera"
+                ? posterForWork(entity.id) ?? entityArt("opera", entity.id)
+                : entityArt(entity.type, entity.id)
+            if let art { artForEntities[entity.type + ":" + entity.id] = art }
+        }
+        var festivalImages: [String: AtlasArtwork] = [:]
+        for festival in festivals {
+            var art: AtlasArtwork?
+            if let file = festival.photo_file {
+                if let record = localized?.commons?[file] {
+                    art = AtlasArtwork(url: record.path, alt: record.alt ?? festival.photo_alt,
+                        credit: record.credit ?? festival.photo_credit,
+                        license: record.license, sourceURL: record.source_url ?? festival.photo_source_url)
+                }
+                if art == nil {
+                    let fileName = file.replacingOccurrences(of: " ", with: "_")
+                        .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? file
+                    art = AtlasArtwork(url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/" + fileName + "?width=720",
+                        alt: festival.photo_alt, credit: festival.photo_credit,
+                        license: nil, sourceURL: festival.photo_source_url)
+                }
+            }
+            if let art { festivalImages[festival.id] = art }
+        }
+
+        return AtlasGuide(reviewedOn: catalog.reviewedOn, events: events,
+            entities: entities, festivals: festivals, festivalImages: festivalImages,
+            entityImages: artForEntities)
+    }
+}

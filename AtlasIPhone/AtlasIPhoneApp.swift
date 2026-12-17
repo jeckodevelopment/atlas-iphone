@@ -6,7 +6,7 @@ struct AtlasIPhoneApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            GuideRootView()
                 .environmentObject(store)
                 .task { await store.refresh() }
         }
