@@ -1,0 +1,46 @@
+# Opera+ Atlas — iPhone
+
+App nativa iPhone per scoprire **dove e quando vedere l'opera**. Progetto culturale Opera+, gratuito e senza pubblicità. Questa repository è la **sola sede del codice dell'app iOS**.
+
+## Separazione obbligatoria
+
+| Repository | Responsabilità |
+| --- | --- |
+| [atlas-iphone](https://github.com/jeckodevelopment/atlas-iphone) | SwiftUI, UI e UX iOS, modelli client, cache locale, preferiti, test, build e distribuzione iOS |
+| [opera-atlas](https://github.com/jeckodevelopment/opera-atlas) | Catalogo canonico, acquisizione da fonti ufficiali, validazione, immagini autorizzate, sito pubblico, pubblicazione dati |
+
+**Divieti:** non duplicare il catalogo o i connettori nell'app; non intervenire su interfaccia, workflow, staging, importer, deployment o contenuti del sito Atlas per esigenze dell'app. Solo se un dato strettamente necessario non è esposto, si può proporre **una PR separata, additiva e retrocompatibile**, limitata all'export pubblico read-only di Atlas, previa verifica e approvazione. Mai interrompere i consumer esistenti.
+
+## Prodotto
+
+La guida personale alla lirica: prossime rappresentazioni e filtri geografici, ricerca per opere/compositori/teatri/produzioni, schede di dettaglio, collegamenti alle biglietterie ufficiali *solo se verificati* e preferiti locali senza account.
+
+Direzione grafica: **Alternativa A**, editoriale e sobria; card arrotondate, tipografia raffinata, immagini proporzionate e spaziature ariose.
+
+### Prima versione (MVP)
+
+- **In scena** — produzioni con prossime recite, ricerca e filtri periodo/città/teatro, dettagli e collegamento ufficiale.
+- **Esplora** — opere, compositori, teatri, produzioni e festival, legati dalle identità canoniche.
+- **Preferiti** — locali su iPhone (nessun account/sincronizzazione obbligatori).
+- **Impostazioni** — città/periodo predefiniti, privacy e crediti.
+- Dettaglio opera → produzione → singole recite; eventi composti, dittici, coproduzioni e tournée conservano la propria identità.
+
+Fuori perimetro MVP: login, vendita in-app, notifiche push, community, backend dedicato, Android.
+
+## Fonte dati
+
+Feed pubblici versionati, già presenti nella repository upstream:
+
+- `https://raw.githubusercontent.com/jeckodevelopment/opera-atlas/main/public/catalog/v2/manifest.json`: metadata e digest SHA-256 per `works`, `venues`, `stagings`, `performances`.
+- `public/catalog/programs.json`: programmi compositi.
+- `public/catalog/v2/production-groups.json`: gruppi di produzioni.
+- `public/catalog/v2/festival-index.json` e `public/catalog/venue-directory.json`.
+- `public/integrations/v1/entities.json`: URL canonici, identità editoriali e metadati dei media.
+
+Il client deve verificare schema, hash e consistenza prima di sostituire la cache valida; non deve mai inventare date, orari, spettacoli o URL. I feed sono storici e contengono anche eventi passati: filtrare sul giorno locale dell'evento, non sul fuso del telefono. Prima di mostrare immagini occorre verificare la riutilizzabilità specifica nel contesto dell'app e conservare i crediti; se incerta, usare un placeholder neutro.
+
+## Organizzazione del lavoro
+
+La progettazione e i criteri di accettazione sono tracciati nelle issue di **questa repository**. Ogni sviluppo avviene su branch e pull request qui, con test e revisione. Qualsiasi necessità di esporre nuovi dati si apre separatamente su Atlas, senza toccarne la funzionalità.
+
+**Stato:** repository inizializzata; l'app non è ancora implementata. Riferimento precedente: [opera-atlas#1081](https://github.com/jeckodevelopment/opera-atlas/issues/1081).
