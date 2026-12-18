@@ -6,7 +6,12 @@ enum AtlasEditorialStyle {
     static let canvas = Color(uiColor: .systemGroupedBackground)
     static let surface = Color(uiColor: .secondarySystemGroupedBackground)
     static let ink = Color.primary
-    static let accent = Color(red: 0.63, green: 0.49, blue: 0.27)
+    static let accent = Color(uiColor: UIColor { traits in
+        if traits.userInterfaceStyle == .dark {
+            return UIColor(red: 0.91, green: 0.76, blue: 0.55, alpha: 1)
+        }
+        return UIColor(red: 0.42, green: 0.27, blue: 0.13, alpha: 1)
+    })
     static let mutedBorder = Color.primary.opacity(0.07)
 }
 
