@@ -1,0 +1,1 @@
+Verificare ricerca, filtri per città e periodo, navigazione opera → produzione → recite, salvataggio dei preferiti e collegamenti ufficiali. Provare rete assente/lenta, immagini, Light/Dark Mode, Dynamic Type e VoiceOver. Segnalare le recite duplicate, gli orari errati o i collegamenti non pertinenti indicando teatro e data, senza condividere dati personali.

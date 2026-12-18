@@ -1,0 +1,35 @@
+name: iOS simulator screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "AtlasIPhone/**"
+      - "Resources/**"
+      - "scripts/generate_app_icon.swift"
+      - "scripts/capture_simulator_screenshots.sh"
+      - "project.yml"
+      - ".github/workflows/simulator-screenshots.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build, run and capture genuine app screens
+        run: bash scripts/capture_simulator_screenshots.sh "$RUNNER_TEMP/screenshots"
+      - name: Upload real iPhone Simulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-iphone-simulator-screenshots
+          path: \${{ runner.temp }}/screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 30
