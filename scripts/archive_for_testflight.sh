@@ -3,9 +3,9 @@ set -euo pipefail
 
 # Local, interactive TestFlight archive preparation. No Apple credentials
 # are stored or transmitted through GitHub.
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-if [[ -z "\${APPLE_DEVELOPMENT_TEAM:-}" ]]; then
+if [[ -z "${APPLE_DEVELOPMENT_TEAM:-}" ]]; then
   echo "Missing APPLE_DEVELOPMENT_TEAM: set the team ID of the Apple Developer account." >&2
   echo "Configure the team and automatic signing in Xcode before archiving." >&2
   exit 2

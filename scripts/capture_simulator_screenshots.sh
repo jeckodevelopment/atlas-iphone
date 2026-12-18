@@ -3,14 +3,14 @@ set -euo pipefail
 
 # Generates genuine screenshots from the compiled SwiftUI app on a macOS
 # runner or developer Mac. No mockups or fabricated performances.
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-OUTPUT="\${1:-$ROOT/build/screenshots}"
+OUTPUT="${1:-$ROOT/build/screenshots}"
 mkdir -p "$OUTPUT"
 
 swift scripts/generate_app_icon.swift
 xcodegen generate
-DERIVED="\${RUNNER_TEMP:-\${TMPDIR:-/tmp}}/atlas-iphone-screenshots-derived"
+DERIVED="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/atlas-iphone-screenshots-derived"
 xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone \
   -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
@@ -18,7 +18,7 @@ xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone \
 
 APP="$DERIVED/Build/Products/Debug-iphonesimulator/AtlasIPhone.app"
 test -d "$APP"
-SIMULATOR="\${ATLAS_SIMULATOR_NAME:-iPhone 16}"
+SIMULATOR="${ATLAS_SIMULATOR_NAME:-iPhone 16}"
 UDID="$(xcrun simctl list devices available --json | python3 -c '
 import json,sys
 data=json.load(sys.stdin)
@@ -39,7 +39,7 @@ xcrun simctl launch "$UDID" plus.opera.atlasiphone
 
 # Catalogue and image requests are real HTTP requests; on a failed network
 # connection the screenshot truthfully shows the app's offline/error state.
-sleep "\${ATLAS_CAPTURE_SETTLE_SECONDS:-40}"
+sleep "${ATLAS_CAPTURE_SETTLE_SECONDS:-40}"
 xcrun simctl io "$UDID" screenshot "$OUTPUT/in-scena-light.png"
 xcrun simctl ui "$UDID" appearance dark
 sleep 3
