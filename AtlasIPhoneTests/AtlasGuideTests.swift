@@ -148,4 +148,25 @@ final class AtlasGuideTests: XCTestCase {
         XCTAssertEqual(performance.ticket_url, "https://example.org/tickets")
     }
 
+    func testAmbiguousProgramVenueNeverGuessesByCity() {
+        let existing = sampleCatalog()
+        let duplicate = AtlasVenue(id: "oa-v-duplicate", name: "Teatro Regio",
+            display_name: nil, city: "Torino", region: "Piemonte")
+        let catalog = AtlasCatalog(reviewedOn: existing.reviewedOn,
+            works: existing.works, venues: existing.venues + [duplicate],
+            stagings: existing.stagings, performances: existing.performances)
+        let program = AtlasProgram(
+            id: "oa-p-ambiguous", title: "Dittico",
+            components: [AtlasProgramComponent(title: "Cavalleria rusticana",
+                composer: "Pietro Mascagni", work_id: "oa-w-1", legacy_staging_id: nil)],
+            venue: "Teatro Regio", municipality: "Torino",
+            source_url: "https://example.org/program",
+            performances: [AtlasProgramDate(id: "oa-pr-ambiguous", local_date: "2099-01-05",
+                starts_at: nil, legacy_performance_ids: nil)])
+        let guide = AtlasGuideAssembler.assemble(catalog: catalog,
+            programs: [program], groups: [], festivals: [], entities: [],
+            posters: [:], localized: nil)
+        XCTAssertNil(guide.events.first { $0.id == program.id }?.dates.first?.venueID)
+    }
+
 }
