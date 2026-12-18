@@ -14,6 +14,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Validate release helper scripts
+        run: |
+          bash -n scripts/capture_simulator_screenshots.sh
+          bash -n scripts/archive_for_testflight.sh
+          if grep -Fq '\${' scripts/capture_simulator_screenshots.sh scripts/archive_for_testflight.sh; then
+            echo "Escaped shell parameter expansion found" >&2
+            exit 1
+          fi
       - name: Create app icon candidate
         run: |
           swift scripts/generate_app_icon.swift
