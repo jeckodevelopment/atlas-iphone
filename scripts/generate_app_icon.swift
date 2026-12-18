@@ -1,6 +1,7 @@
 #!/usr/bin/env swift
 import AppKit
 import Foundation
+import ImageIO
 
 // Reproducible, editable vector candidate for the iOS app icon.
 // It is rendered in Xcode CI; no external design service or image dependency.
@@ -11,13 +12,12 @@ try FileManager.default.createDirectory(at: iconDirectory, withIntermediateDirec
 let destination = iconDirectory.appendingPathComponent("AppIcon.png")
 
 let size = 1024
-guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size,
-                               pixelsHigh: size, bitsPerSample: 8,
-                               samplesPerPixel: 3, hasAlpha: false, isPlanar: false,
-                               colorSpaceName: .deviceRGB, bytesPerRow: 0,
-                               bitsPerPixel: 0),
-      let imageContext = NSGraphicsContext(bitmapImageRep: rep)
-else { fatalError("Unable to create 1024px bitmap") }
+guard let bitmap = CGContext(data: nil, width: size, height: size,
+                             bitsPerComponent: 8, bytesPerRow: 0,
+                             space: CGColorSpaceCreateDeviceRGB(),
+                             bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+else { fatalError("Unable to create 1024px Core Graphics context") }
+let imageContext = NSGraphicsContext(cgContext: bitmap, flipped: false)
 
 func fill(_ color: NSColor, path: NSBezierPath) {
     color.setFill()
@@ -116,8 +116,13 @@ stroked(gold,width:20,
 imageContext.flushGraphics()
 NSGraphicsContext.restoreGraphicsState()
 
-guard let png = rep.representation(using:.png,properties:[:]) else {
-    fatalError("PNG encoding failed")
+guard let result = bitmap.makeImage(),
+      let destinationContext = CGImageDestinationCreateWithURL(
+        destination as CFURL, "public.png" as CFString, 1, nil) else {
+    fatalError("PNG output initialization failed")
 }
-try png.write(to:destination,options:.atomic)
-print("Created \(destination.path): \(size)x\(size), \(png.count) bytes")
+CGImageDestinationAddImage(destinationContext, result, nil)
+guard CGImageDestinationFinalize(destinationContext) else {
+    fatalError("PNG output writing failed")
+}
+print("Created \(destination.path): \(size)x\(size)")
