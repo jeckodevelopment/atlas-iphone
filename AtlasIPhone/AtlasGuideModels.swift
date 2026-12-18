@@ -155,6 +155,7 @@ struct AtlasGuideEvent: Codable, Identifiable {
     let composer: String?
     let category: String // program | group | staging
     let workIDs: [String]
+    let stagingIDs: [String]
     let dates: [AtlasGuideDate]
     let detailURL: String?
     let artwork: AtlasArtwork?
@@ -189,7 +190,7 @@ struct AtlasGuide: Codable {
             guard !dates.isEmpty else { return nil }
             let filtered = AtlasGuideEvent(id: event.id, title: event.title,
                 composer: event.composer, category: event.category,
-                workIDs: event.workIDs, dates: dates,
+                workIDs: event.workIDs, stagingIDs: event.stagingIDs, dates: dates,
                 detailURL: event.detailURL, artwork: event.artwork)
             let fields = [event.title, event.composer ?? "", event.location]
             return query.isEmpty || fields.contains(where: {
@@ -277,9 +278,13 @@ enum AtlasGuideAssembler {
             let composers = Array(Set(program.components.compactMap(\.composer))).sorted()
             events.append(AtlasGuideEvent(id: program.id, title: program.title,
                 composer: composers.joined(separator: " / "),
-                category: "program", workIDs: ids, dates: dates,
+                category: "program", workIDs: ids,
+                stagingIDs: program.components.compactMap(\.legacy_staging_id), dates: dates,
                 detailURL: entityIndex["production:" + program.id]?.url,
-                artwork: image("production", program.id, ids)))
+                artwork: image("production", program.id, ids) ?? ids.compactMap(posterForWork).first.map { first in
+                    AtlasArtwork(url: first.url, alt: "Immagine di una delle opere del programma: " + first.alt,
+                        credit: first.credit, license: first.license, sourceURL: first.sourceURL)!
+                }))
         }
 
         func datesForStage(_ id: String) -> [AtlasGuideDate] {
@@ -303,7 +308,7 @@ enum AtlasGuideAssembler {
             guard !dates.isEmpty else { continue }
             let work = works[group.work_id]
             events.append(AtlasGuideEvent(id: group.id, title: group.name,
-                composer: work?.composer, category: "group", workIDs: [group.work_id],
+                composer: work?.composer, category: "group", workIDs: [group.work_id], stagingIDs: group.staging_ids,
                 dates: dates, detailURL: entityIndex["production:" + group.id]?.url,
                 artwork: image("production", group.id, [group.work_id])))
         }
@@ -317,7 +322,7 @@ enum AtlasGuideAssembler {
                 return "https://opera.plus/atlas" + path
             }
             events.append(AtlasGuideEvent(id: stage.id, title: work.title,
-                composer: work.composer, category: "staging", workIDs: [work.id],
+                composer: work.composer, category: "staging", workIDs: [work.id], stagingIDs: [stage.id],
                 dates: dates, detailURL: entityIndex["production:" + stage.id]?.url ?? fallbackURL,
                 artwork: image("production", stage.id, [work.id])))
         }

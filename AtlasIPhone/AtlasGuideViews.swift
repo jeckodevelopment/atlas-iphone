@@ -386,6 +386,19 @@ struct GuideFestivalDetailView: View {
                 ArtworkCreditsView(artwork: guideStore.guide?.festivalImages[festival.id])
                 if let text = festival.description { Text(text) }
             }
+            if let guide = guideStore.guide {
+                let staged = Set(festival.staging_ids ?? [])
+                let future = guide.events.filter { !staged.isDisjoint(with: $0.stagingIDs) }
+                if !future.isEmpty {
+                    Section("Rappresentazioni del festival") {
+                        ForEach(future) { event in
+                            NavigationLink { GuideEventDetailView(event: event) } label: {
+                                GuideEventRow(event: event)
+                            }
+                        }
+                    }
+                }
+            }
             if let source = verifiedURL(festival.official_url) {
                 Section { Link("Sito ufficiale del festival", destination: source) }
             }
