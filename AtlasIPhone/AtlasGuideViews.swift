@@ -15,7 +15,7 @@ struct GuideRootView: View {
             GuideSettingsView()
                 .tabItem { Label("Impostazioni", systemImage: "gearshape") }
         }
-        .tint(Color(red: 0.39, green: 0.08, blue: 0.19))
+        .tint(AtlasEditorialStyle.accent)
         .environmentObject(guideStore)
         .task(id: catalogStore.catalog?.reviewedOn) {
             if let catalog = catalogStore.catalog {
