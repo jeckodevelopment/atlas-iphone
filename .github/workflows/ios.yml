@@ -1,0 +1,30 @@
+name: iOS build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build iPhone Simulator app
+        run: >
+          xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone
+          -configuration Debug -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+      - name: Test iPhone Simulator app
+        run: >
+          xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone
+          -configuration Debug
+          -destination 'platform=iOS Simulator,name=iPhone 16'
+          CODE_SIGNING_ALLOWED=NO test

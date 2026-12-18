@@ -1,0 +1,8 @@
+# XcodeGen output
+AtlasIPhone.xcodeproj/
+*.xcworkspace
+*.xcuserstate
+xcuserdata/
+DerivedData/
+build/
+.DS_Store
