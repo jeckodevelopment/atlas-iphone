@@ -74,4 +74,27 @@ final class AtlasGuideTests: XCTestCase {
         XCTAssertNil(AtlasArtwork(url: "javascript:alert(1)", alt: nil, credit: nil, license: nil, sourceURL: nil))
         XCTAssertNil(AtlasArtwork(url: "http://example.org/image", alt: nil, credit: nil, license: nil, sourceURL: nil))
     }
+    func testMissingHistoricalReferencesDoNotDuplicateOrBreakTheCatalog() {
+        let catalog = sampleCatalog()
+        let retiredGroup = AtlasProductionGroup(
+            id: "oa-g-old", work_id: "oa-w-1", name: "Tour storico",
+            staging_ids: ["oa-s-missing"], official_source: nil)
+        let program = AtlasProgram(
+            id: "oa-p-current", title: "Dittico",
+            components: [
+                AtlasProgramComponent(title: "Cavalleria rusticana", composer: "Pietro Mascagni",
+                    work_id: "oa-w-1", legacy_staging_id: "oa-s-missing")
+            ],
+            venue: "Teatro Regio", municipality: "Torino", source_url: "https://example.org/program",
+            performances: [AtlasProgramDate(id: "oa-pr-current", local_date: "2099-01-05",
+                starts_at: nil, legacy_performance_ids: ["oa-r-missing"])]
+        )
+        let guide = AtlasGuideAssembler.assemble(catalog: catalog,
+            programs: [program], groups: [retiredGroup], festivals: [],
+            entities: [], posters: [:], localized: nil)
+        XCTAssertTrue(guide.events.contains { $0.id == "oa-p-current" })
+        XCTAssertFalse(guide.events.contains { $0.id == "oa-g-old" })
+        XCTAssertEqual(guide.events.filter { $0.id == "oa-p-current" }.count, 1)
+    }
+
 }
