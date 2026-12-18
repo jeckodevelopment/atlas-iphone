@@ -15,9 +15,11 @@ targets:
       - path: AtlasIPhone
       - path: Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
+      - path: Resources/Assets.xcassets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: plus.opera.atlasiphone
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Opera+ Atlas
         MARKETING_VERSION: 0.1.0

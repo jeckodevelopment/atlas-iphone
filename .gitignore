@@ -6,3 +6,6 @@ xcuserdata/
 DerivedData/
 build/
 .DS_Store
+
+# Generated deterministic app icon (source is scripts/generate_app_icon.swift)
+Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
