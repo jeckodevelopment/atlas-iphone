@@ -35,6 +35,7 @@ struct AtlasProgramDate: Decodable {
     let local_date: String
     let starts_at: String?
     let legacy_performance_ids: [String]?
+    var ticket_url: String? = nil
 }
 struct AtlasGroupsFeed: Decodable {
     let schema_version: Int
@@ -150,6 +151,7 @@ struct AtlasGuideDate: Codable, Identifiable {
     let city: String
     let venueID: String?
     let sourceURL: String?
+    var ticketURL: String? = nil
 
     var timeLabel: String {
         guard let startsAt, startsAt.count >= 16 else { return "Orario da confermare" }
@@ -267,6 +269,12 @@ enum AtlasGuideAssembler {
         // Programmes are the presentation identity for their complete bill,
         // not multiple independent performances of component works.
         for program in programs {
+            // Resolve the exact venue only; no city-wide guess if multiple theatres match.
+            let venueCandidates = catalog.venues.filter {
+                $0.city == program.municipality &&
+                ($0.name == program.venue || $0.display_name == program.venue)
+            }
+            let programVenueID = venueCandidates.count == 1 ? venueCandidates[0].id : nil
             let ids = Array(Set(program.components.compactMap(\.work_id))).sorted()
             let dates = program.performances.filter { AtlasDates.isValid($0.local_date) }
                 .map { p -> AtlasGuideDate in
@@ -278,8 +286,8 @@ enum AtlasGuideAssembler {
                     }
                     return AtlasGuideDate(id: p.id, localDate: p.local_date,
                         startsAt: p.starts_at, venueName: program.venue,
-                        city: program.municipality, venueID: nil,
-                        sourceURL: program.source_url)
+                        city: program.municipality, venueID: programVenueID,
+                        sourceURL: program.source_url, ticketURL: p.ticket_url)
                 }
                 .filter { $0.localDate >= today }
                 .sorted { ($0.localDate, $0.startsAt ?? "") < ($1.localDate, $1.startsAt ?? "") }
@@ -312,7 +320,8 @@ enum AtlasGuideAssembler {
                 AtlasGuideDate(id: p.id, localDate: p.local_date,
                     startsAt: p.time_known == true ? p.starts_at : nil,
                     venueName: venue.display_name ?? venue.name,
-                    city: venue.city, venueID: venue.id, sourceURL: p.source_url)
+                    city: venue.city, venueID: venue.id, sourceURL: p.source_url,
+                    ticketURL: p.ticket_url)
             }
         }
 

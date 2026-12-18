@@ -97,4 +97,76 @@ final class AtlasGuideTests: XCTestCase {
         XCTAssertEqual(guide.events.filter { $0.id == "oa-p-current" }.count, 1)
     }
 
+    func testCompositeProgramLinksToExactCanonicalVenue() {
+        let program = AtlasProgram(
+            id: "oa-p-with-venue",
+            title: "Dittico",
+            components: [
+                AtlasProgramComponent(title: "Cavalleria rusticana", composer: "Pietro Mascagni",
+                    work_id: "oa-w-1", legacy_staging_id: nil)
+            ],
+            venue: "Teatro Regio", municipality: "Torino",
+            source_url: "https://example.org/program",
+            performances: [AtlasProgramDate(id: "oa-pr-venue", local_date: "2099-01-05",
+                starts_at: "2099-01-05T20:00:00+01:00", legacy_performance_ids: nil)])
+        let guide = AtlasGuideAssembler.assemble(catalog: sampleCatalog(),
+            programs: [program], groups: [], festivals: [], entities: [],
+            posters: [:], localized: nil)
+        XCTAssertEqual(guide.events.first { $0.id == program.id }?.dates.first?.venueID, "oa-v-1")
+    }
+
+    func testProgrammePageIsNotMislabelledAsOfficialTicketing() {
+        var recital = AtlasGuideDate(
+            id: "oa-pr-test", localDate: "2099-01-05",
+            startsAt: "2099-01-05T20:00:00+01:00",
+            venueName: "Teatro Regio", city: "Torino", venueID: "oa-v-1",
+            sourceURL: "https://www.teatroregio.torino.it/opera")
+        XCTAssertNotNil(AtlasOfficialDestination.programmeURL(for: recital))
+        XCTAssertNil(AtlasOfficialDestination.ticketURL(for: recital))
+
+        recital.ticketURL = "https://www.teatroregio.torino.it/biglietteria"
+        XCTAssertEqual(AtlasOfficialDestination.ticketURL(for: recital)?.host,
+                       "www.teatroregio.torino.it")
+
+        recital.ticketURL = "http://example.org/not-https"
+        XCTAssertNil(AtlasOfficialDestination.ticketURL(for: recital))
+        recital.ticketURL = "https://user:pass@example.org/ticket"
+        XCTAssertNil(AtlasOfficialDestination.ticketURL(for: recital))
+    }
+
+    func testDecodingExplicitTicketURL() throws {
+        let raw = """
+        {
+          "id": "oa-r-test",
+          "staging_id": "oa-s-test",
+          "local_date": "2099-01-05",
+          "source_url": "https://example.org/program",
+          "ticket_url": "https://example.org/tickets"
+        }
+        """.data(using: .utf8)!
+        let performance = try JSONDecoder().decode(AtlasPerformance.self, from: raw)
+        XCTAssertEqual(performance.ticket_url, "https://example.org/tickets")
+    }
+
+    func testAmbiguousProgramVenueNeverGuessesByCity() {
+        let existing = sampleCatalog()
+        let duplicate = AtlasVenue(id: "oa-v-duplicate", name: "Teatro Regio",
+            display_name: nil, city: "Torino", region: "Piemonte")
+        let catalog = AtlasCatalog(reviewedOn: existing.reviewedOn,
+            works: existing.works, venues: existing.venues + [duplicate],
+            stagings: existing.stagings, performances: existing.performances)
+        let program = AtlasProgram(
+            id: "oa-p-ambiguous", title: "Dittico",
+            components: [AtlasProgramComponent(title: "Cavalleria rusticana",
+                composer: "Pietro Mascagni", work_id: "oa-w-1", legacy_staging_id: nil)],
+            venue: "Teatro Regio", municipality: "Torino",
+            source_url: "https://example.org/program",
+            performances: [AtlasProgramDate(id: "oa-pr-ambiguous", local_date: "2099-01-05",
+                starts_at: nil, legacy_performance_ids: nil)])
+        let guide = AtlasGuideAssembler.assemble(catalog: catalog,
+            programs: [program], groups: [], festivals: [], entities: [],
+            posters: [:], localized: nil)
+        XCTAssertNil(guide.events.first { $0.id == program.id }?.dates.first?.venueID)
+    }
+
 }
