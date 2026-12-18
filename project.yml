@@ -13,10 +13,15 @@ targets:
     platform: iOS
     sources:
       - path: AtlasIPhone
+      - path: Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: plus.opera.atlasiphone
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Opera+ Atlas
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MACCATALYST: NO

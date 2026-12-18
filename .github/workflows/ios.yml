@@ -16,12 +16,19 @@ jobs:
         run: brew install xcodegen
       - name: Generate project
         run: xcodegen generate
+      - name: Validate privacy manifest source
+        run: plutil -lint Resources/PrivacyInfo.xcprivacy
       - name: Build iPhone Simulator app
         run: >
           xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone
           -configuration Debug -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO build
+      - name: Verify privacy manifest inside built app
+        run: |
+          APP="$(find "$HOME/Library/Developer/Xcode/DerivedData" -path '*/Build/Products/Debug-iphonesimulator/AtlasIPhone.app' -type d -print -quit)"
+          test -n "$APP" && test -f "$APP/PrivacyInfo.xcprivacy"
+          plutil -lint "$APP/PrivacyInfo.xcprivacy"
       - name: Test iPhone Simulator app
         run: >
           xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone

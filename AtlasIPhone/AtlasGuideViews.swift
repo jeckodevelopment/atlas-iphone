@@ -124,6 +124,12 @@ struct GuideInScenaView: View {
                         }
                     }
                     .listStyle(.plain)
+                    .refreshable {
+                        await store.refresh()
+                        if let catalog = store.catalog {
+                            await guideStore.refresh(catalog: catalog)
+                        }
+                    }
                     .scrollContentBackground(.hidden)
                     .background(AtlasEditorialStyle.canvas)
                 } else if guideStore.isLoading || store.loading {
@@ -253,6 +259,7 @@ struct GuideExploreView: View {
                                 } label: {
                                     HStack {
                                         GuideArtworkView(artwork: guide.festivalImages[festival.id], height: 68)
+                            .accessibilityHidden(true)
                                         VStack(alignment: .leading) {
                                             Text(festival.name).font(.headline)
                                             Text([festival.city, festival.edition].compactMap { $0 }.joined(separator: " · "))
@@ -274,6 +281,7 @@ struct GuideExploreView: View {
                                     HStack {
                                         GuideArtworkView(artwork: guide.entityImages[entity.type + ":" + entity.id],
                                             height: 68)
+                                            .accessibilityHidden(true)
                                         VStack(alignment: .leading) {
                                             Text(entity.title).font(.headline)
                                             if let subtitle = entity.subtitle {
@@ -463,10 +471,11 @@ struct GuideSettingsView: View {
                     }
                     Text("App gratuita e senza pubblicità. I preferiti sono salvati soltanto sull'iPhone.")
                         .font(.footnote).foregroundStyle(.secondary)
-                    Text("L’informativa dell’app iOS sarà completata prima della distribuzione.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                    Link("Informativa privacy del portale Atlas",
-                        destination: URL(string: "https://opera.plus/atlas/privacy.html")!)
+                    NavigationLink {
+                        AtlasAppPrivacyView()
+                    } label: {
+                        Label("Privacy dell’app", systemImage: "hand.raised")
+                    }
                 }
             }
             .navigationTitle("Impostazioni")
