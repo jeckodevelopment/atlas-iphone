@@ -14,6 +14,15 @@ struct AtlasProgram: Decodable {
     let municipality: String
     let source_url: String?
     let performances: [AtlasProgramDate]
+    var artwork: AtlasProgramArtwork? = nil
+}
+struct AtlasProgramArtwork: Decodable {
+    let image_url: String?
+    let source_url: String?
+    let alt: String?
+    let credit: String?
+    let license: String?
+    let kind: String?
 }
 struct AtlasProgramComponent: Decodable {
     let title: String
@@ -276,12 +285,18 @@ enum AtlasGuideAssembler {
                 .sorted { ($0.localDate, $0.startsAt ?? "") < ($1.localDate, $1.startsAt ?? "") }
             guard !dates.isEmpty else { continue }
             let composers = Array(Set(program.components.compactMap(\.composer))).sorted()
+            let officialArtwork = program.artwork.flatMap { art -> AtlasArtwork? in
+                guard art.kind == "official_program_image", art.credit != nil,
+                      art.source_url != nil else { return nil }
+                return AtlasArtwork(url: art.image_url, alt: art.alt, credit: art.credit,
+                    license: art.license, sourceURL: art.source_url)
+            }
             events.append(AtlasGuideEvent(id: program.id, title: program.title,
                 composer: composers.joined(separator: " / "),
                 category: "program", workIDs: ids,
                 stagingIDs: program.components.compactMap(\.legacy_staging_id), dates: dates,
                 detailURL: entityIndex["production:" + program.id]?.url,
-                artwork: image("production", program.id, ids) ?? ids.compactMap(posterForWork).first.map { first in
+                artwork: officialArtwork ?? image("production", program.id, ids) ?? ids.compactMap(posterForWork).first.map { first in
                     AtlasArtwork(url: first.url, alt: "Immagine di una delle opere del programma: " + first.alt,
                         credit: first.credit, license: first.license, sourceURL: first.sourceURL)!
                 }))
