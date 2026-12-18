@@ -44,6 +44,8 @@ struct AtlasPerformance: Codable, Identifiable, Hashable {
     let time_known: Bool?
     let status: String?
     let source_url: String?
+    // Populated only when the canonical public feed provides an explicit booking URL.
+    var ticket_url: String? = nil
 
     var isCancelled: Bool {
         ["cancelled", "canceled"].contains(status?.lowercased() ?? "")

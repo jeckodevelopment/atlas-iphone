@@ -49,15 +49,15 @@ struct GuideArtworkView: View {
             }
         }
         .frame(width: height * 0.82, height: height)
-        .background(Color(red: 0.94, green: 0.92, blue: 0.90))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .background(AtlasEditorialStyle.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityLabel(artwork?.alt ?? "Immagine non disponibile")
     }
 
     private var fallback: some View {
         Image(systemName: "theatermasks")
             .font(.title2)
-            .foregroundStyle(Color(red: 0.39, green: 0.08, blue: 0.19))
+            .foregroundStyle(AtlasEditorialStyle.accent)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
@@ -66,19 +66,7 @@ struct GuideEventRow: View {
     let event: AtlasGuideEvent
 
     var body: some View {
-        HStack(spacing: 12) {
-            GuideArtworkView(artwork: event.artwork, height: 84)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(event.title).font(.headline)
-                if let composer = event.composer, !composer.isEmpty {
-                    Text(composer).font(.subheadline).foregroundStyle(.secondary)
-                }
-                Text(event.location).font(.caption).lineLimit(2)
-                Label(AtlasDates.label(event.nextDate), systemImage: "calendar")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 4)
+        AtlasEventCard(event: event)
     }
 }
 
@@ -94,6 +82,11 @@ struct GuideInScenaView: View {
             Group {
                 if let guide = guideStore.guide {
                     List {
+                        let events = guide.upcoming(in: days, city: city, matching: query)
+                        AtlasIntroCard(count: events.count, city: city)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 8, trailing: 16))
                         if store.offline || guideStore.offlineMessage != nil {
                             Section {
                                 Label(guideStore.offlineMessage ?? "Catalogo offline: verifica date e disponibilità prima di partire.",
@@ -112,8 +105,7 @@ struct GuideInScenaView: View {
                                 Text("365 giorni").tag(365)
                             }
                         }
-                        let events = guide.upcoming(in: days, city: city, matching: query)
-                        Section("Produzioni e programmi · \(events.count)") {
+                        Section("Prossime rappresentazioni") {
                             if events.isEmpty {
                                 ContentUnavailableView("Nessuna recita trovata", systemImage: "calendar.badge.exclamationmark",
                                     description: Text("Prova a cambiare città o periodo."))
@@ -124,10 +116,16 @@ struct GuideInScenaView: View {
                                     } label: {
                                         GuideEventRow(event: event)
                                     }
+                                    .listRowBackground(Color.clear)
+                                    .listRowSeparator(.hidden)
+                                    .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
                                 }
                             }
                         }
                     }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .background(AtlasEditorialStyle.canvas)
                 } else if guideStore.isLoading || store.loading {
                     ProgressView("Caricamento Atlas…")
                 } else {
@@ -169,7 +167,7 @@ struct GuideEventDetailView: View {
                 HStack(alignment: .top, spacing: 14) {
                     GuideArtworkView(artwork: event.artwork, height: 160)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(event.title).font(.title2).fontWeight(.semibold)
+                        Text(event.title).font(.system(.title2, design: .serif).weight(.semibold))
                         if let composer = event.composer, !composer.isEmpty {
                             Text(composer).foregroundStyle(.secondary)
                         }
@@ -180,16 +178,7 @@ struct GuideEventDetailView: View {
             }
             Section("Rappresentazioni") {
                 ForEach(event.dates) { date in
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(AtlasDates.label(date.localDate)).font(.headline)
-                        Text(date.timeLabel).font(.subheadline).foregroundStyle(.secondary)
-                        Text("\(date.venueName) · \(date.city)").font(.subheadline)
-                        if let source = verifiedURL(date.sourceURL) {
-                            Link("Fonte ufficiale della rappresentazione", destination: source)
-                                .font(.subheadline)
-                        }
-                    }
-                    .padding(.vertical, 5)
+                    AtlasPerformanceCard(date: date)
                 }
             }
             if let link = verifiedURL(event.detailURL) {
@@ -200,6 +189,8 @@ struct GuideEventDetailView: View {
         }
         .navigationTitle("In scena")
         .navigationBarTitleDisplayMode(.inline)
+        .scrollContentBackground(.hidden)
+        .background(AtlasEditorialStyle.canvas)
         .toolbar {
             Button {
                 store.toggleFavorite("event", id: event.id)
@@ -472,7 +463,9 @@ struct GuideSettingsView: View {
                     }
                     Text("App gratuita e senza pubblicità. I preferiti sono salvati soltanto sull'iPhone.")
                         .font(.footnote).foregroundStyle(.secondary)
-                    Link("Privacy e cookie Atlas",
+                    Text("L’informativa dell’app iOS sarà completata prima della distribuzione.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Link("Informativa privacy del portale Atlas",
                         destination: URL(string: "https://opera.plus/atlas/privacy.html")!)
                 }
             }
