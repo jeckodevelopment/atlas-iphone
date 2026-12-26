@@ -40,7 +40,7 @@ Feed pubblici versionati, già presenti nella repository upstream:
 - `public/catalog/venue-directory.json`: descrizione, storia, indirizzo e riferimenti fotografici delle sedi.
 - `site/composer-profiles.json` e `data/composer-local-media.json`: profili biografici, fonti e ritratti autorizzati dei compositori.
 
-Il client deve verificare schema, hash e consistenza prima di sostituire la cache valida; non deve mai inventare date, orari, spettacoli o URL. I feed sono storici e contengono anche eventi passati: filtrare sul giorno locale dell'evento, non sul fuso del telefono. Prima di mostrare immagini occorre verificare la riutilizzabilità specifica nel contesto dell'app e conservare i crediti; se incerta, usare un placeholder neutro.
+Il client deve verificare schema, hash e consistenza prima di sostituire la cache valida; non deve mai inventare date, orari, spettacoli o URL. I feed sono storici e contengono anche eventi passati: filtrare sul giorno locale dell'evento, non sul fuso del telefono. L'app mostra tutte le immagini pubblicate dai feed e dai registri media di Atlas. Ogni scheda conserva in fondo l'attribuzione, la licenza e la fonte che Atlas fornisce per quell'immagine; non vengono aggiunte immagini editoriali hardcoded nell'app.
 
 ## Organizzazione del lavoro
 
