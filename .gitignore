@@ -1,5 +1,4 @@
-# XcodeGen output
-AtlasIPhone.xcodeproj/
+# Xcode user state and build output
 *.xcworkspace
 *.xcuserstate
 xcuserdata/
