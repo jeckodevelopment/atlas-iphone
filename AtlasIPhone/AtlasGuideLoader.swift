@@ -3,6 +3,7 @@ import Combine
 
 struct AtlasGuideLoader {
     private let origin = URL(string: "https://raw.githubusercontent.com/jeckodevelopment/opera-atlas/main/public/")!
+    private let siteOrigin = URL(string: "https://raw.githubusercontent.com/jeckodevelopment/opera-atlas/main/site/")!
     private let session: URLSession
 
     init(session: URLSession = .shared) { self.session = session }
@@ -25,6 +26,11 @@ struct AtlasGuideLoader {
         return try JSONDecoder().decode(T.self, from: data)
     }
 
+    private func decodeSite<T: Decodable>(_ path: String, as type: T.Type) async throws -> T {
+        let data = try await get(siteOrigin.appending(path: path))
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
     private func localization() async -> AtlasLocalizedFeed? {
         // Atlas's published image-resolution registry is additive and optional.
         // On a cache miss the official artwork feeds remain available.
@@ -42,9 +48,14 @@ struct AtlasGuideLoader {
         async let entitiesTask: AtlasEntitiesFeed = decode("integrations/v1/entities.json", as: AtlasEntitiesFeed.self)
         async let posterTask: AtlasPostersFeed = decode("catalog/work-posters.json", as: AtlasPostersFeed.self)
         async let localTask = localization()
+        async let editorialTask = try? decode("catalog/work-editorial.json", as: AtlasWorkEditorialFeed.self)
+        async let venueDirectoryTask = try? decode("catalog/venue-directory.json", as: AtlasVenueDirectoryFeed.self)
+        async let composerProfilesTask = try? decodeSite("composer-profiles.json", as: AtlasComposerProfilesFeed.self)
 
-        let (programs, groups, festivals, entities, posters, localized) =
-            try await (programTask, groupsTask, festivalTask, entitiesTask, posterTask, localTask)
+        let (programs, groups, festivals, entities, posters, localized,
+             editorial, venueDirectory, composerProfiles) =
+            try await (programTask, groupsTask, festivalTask, entitiesTask, posterTask, localTask,
+                       editorialTask, venueDirectoryTask, composerProfilesTask)
 
         guard programs.schema_version == 1, groups.schema_version == 1,
               festivals.schema_version == 1, entities.schema_version == 1,
@@ -57,7 +68,10 @@ struct AtlasGuideLoader {
         return AtlasGuideAssembler.assemble(catalog: catalog,
             programs: programs.programs, groups: groups.groups,
             festivals: festivals.festivals, entities: entities.entities,
-            posters: posters.works, localized: localized)
+            posters: posters.works, localized: localized,
+            workEditorial: editorial?.schema_version == 1 ? editorial?.works ?? [] : [],
+            composerProfiles: composerProfiles?.schema_version == 1 ? composerProfiles?.profiles ?? [:] : [:],
+            venueProfiles: venueDirectory?.schema_version == 1 ? venueDirectory?.venues ?? [] : [])
     }
 }
 
