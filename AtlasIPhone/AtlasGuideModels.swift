@@ -461,7 +461,7 @@ enum AtlasGuideAssembler {
                     sourceURL: record.source_url ?? profile.photo_source_url)
             }
             if art == nil, let file = profile.photo_file,
-               let source = profile.photo_source_url, source.contains("commons.wikimedia.org/wiki/File/") {
+               let source = profile.photo_source_url, source.contains("commons.wikimedia.org/wiki/File:") {
                 let fileName = file.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? file
                 art = AtlasArtwork(
                     url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/" + fileName + "?width=960",
