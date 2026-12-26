@@ -139,6 +139,18 @@ struct AtlasComposerProfilesFeed: Decodable {
     let schema_version: Int
     let profiles: [String: AtlasComposerProfile]
 }
+struct AtlasComposerMediaFeed: Decodable {
+    let schema_version: Int
+    let portraits: [String: AtlasComposerPortrait]
+}
+struct AtlasComposerPortrait: Decodable {
+    let url: String?
+    let path: String?
+    let alt: String?
+    let credit: String?
+    let license: String?
+    let source_url: String?
+}
 struct AtlasComposerProfile: Codable {
     let years: String?
     let birth: String?
@@ -293,7 +305,8 @@ enum AtlasGuideAssembler {
         localized: AtlasLocalizedFeed?,
         workEditorial: [AtlasWorkEditorial] = [],
         composerProfiles: [String: AtlasComposerProfile] = [:],
-        venueProfiles: [AtlasVenueProfile] = []
+        venueProfiles: [AtlasVenueProfile] = [],
+        composerPortraits: [String: AtlasComposerPortrait] = [:]
     ) -> AtlasGuide {
         let works = Dictionary(uniqueKeysWithValues: catalog.works.map { ($0.id, $0) })
         let venues = Dictionary(uniqueKeysWithValues: catalog.venues.map { ($0.id, $0) })
@@ -315,6 +328,11 @@ enum AtlasGuideAssembler {
         }
 
         func entityArt(_ type: String, _ id: String) -> AtlasArtwork? {
+            if type == "composer", let portrait = composerPortraits[id],
+               let art = AtlasArtwork(url: portrait.path ?? portrait.url, alt: portrait.alt,
+                   credit: portrait.credit, license: portrait.license, sourceURL: portrait.source_url) {
+                return art
+            }
             guard let entity = entityIndex[type + ":" + id] else { return nil }
             // Respect the exact published image and its credit; no arbitrary image scraping.
             for image in [entity.image, entity.fallback_image].compactMap({ $0 }) {
@@ -441,6 +459,15 @@ enum AtlasGuideAssembler {
                     credit: record.credit ?? profile.photo_credit,
                     license: record.license ?? profile.photo_license,
                     sourceURL: record.source_url ?? profile.photo_source_url)
+            }
+            if art == nil, let file = profile.photo_file,
+               let source = profile.photo_source_url, source.contains("commons.wikimedia.org/wiki/File/") {
+                let fileName = file.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? file
+                art = AtlasArtwork(
+                    url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/" + fileName + "?width=960",
+                    alt: profile.photo_alt ?? "Teatro " + profile.name,
+                    credit: profile.photo_credit ?? "Wikimedia Commons",
+                    license: profile.photo_license, sourceURL: source)
             }
             if art == nil, let license = profile.photo_license,
                let credit = profile.photo_credit, let source = profile.photo_source_url {
