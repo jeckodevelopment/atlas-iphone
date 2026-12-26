@@ -9,7 +9,6 @@ OUTPUT="${1:-$ROOT/build/screenshots}"
 mkdir -p "$OUTPUT"
 
 swift scripts/generate_app_icon.swift
-xcodegen generate
 DERIVED="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/atlas-iphone-screenshots-derived"
 xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone \
   -configuration Debug -sdk iphonesimulator \

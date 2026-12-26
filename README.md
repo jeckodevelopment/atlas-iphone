@@ -47,13 +47,13 @@ La progettazione e i criteri di accettazione sono tracciati nelle issue di **que
 
 ## Avvio in Xcode
 
-Su Mac con Xcode e [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+Apri il progetto già incluso nella repository:
 
 ```bash
-brew install xcodegen
-xcodegen generate
 open AtlasIPhone.xcodeproj
 ```
+
+Se sei già nella cartella del repository, puoi usare la finestra attiva di Xcode e premere Run. Se apri Xcode dal Finder, seleziona `AtlasIPhone.xcodeproj` dentro la cartella `atlas-iphone` che hai clonato.
 
 Per costruire sul simulatore senza firma:
 

@@ -1,0 +1,79 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A10000000000000000000001 /* AtlasIPhone */ = {isa = PBXFileSystemSynchronizedRootGroup; path = AtlasIPhone; sourceTree = "<group>"; };
+		A10000000000000000000002 /* Resources */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Resources; sourceTree = "<group>"; };
+		A10000000000000000000003 /* AtlasIPhoneTests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = AtlasIPhoneTests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXBuildFile section */
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000000004 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A10000000000000000000010 /* Project object */; proxyType = 1; remoteGlobalIDString = A10000000000000000000020; remoteInfo = AtlasIPhone; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000011 = {isa = PBXGroup; children = (A10000000000000000000001 /* AtlasIPhone */, A10000000000000000000002 /* Resources */, A10000000000000000000003 /* AtlasIPhoneTests */, A10000000000000000000031 /* Products */, ); sourceTree = "<group>"; };
+		A10000000000000000000031 /* Products */ = {isa = PBXGroup; children = (A10000000000000000000021 /* AtlasIPhone.app */, A10000000000000000000022 /* AtlasIPhoneTests.xctest */, ); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000020 /* AtlasIPhone */ = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000041; buildPhases = (A10000000000000000000051, A10000000000000000000052, A10000000000000000000053, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (A10000000000000000000001, A10000000000000000000002, ); name = AtlasIPhone; productName = AtlasIPhone; productReference = A10000000000000000000021 /* AtlasIPhone.app */; productType = "com.apple.product-type.application"; };
+		A10000000000000000000023 /* AtlasIPhoneTests */ = {isa = PBXNativeTarget; buildConfigurationList = A10000000000000000000042; buildPhases = (A10000000000000000000054, A10000000000000000000055, A10000000000000000000056, ); buildRules = (); dependencies = (A10000000000000000000061 /* PBXTargetDependency */, ); fileSystemSynchronizedGroups = (A10000000000000000000003, ); name = AtlasIPhoneTests; productName = AtlasIPhoneTests; productReference = A10000000000000000000022 /* AtlasIPhoneTests.xctest */; productType = "com.apple.product-type.bundle.unit-test"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000010 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2730; TargetAttributes = {A10000000000000000000020 = {CreatedOnToolsVersion = 27.3; }; A10000000000000000000023 = {CreatedOnToolsVersion = 27.3; TestTargetID = A10000000000000000000020; }; }; }; buildConfigurationList = A10000000000000000000040; compatibilityVersion = "Xcode 16.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = A10000000000000000000011; productRefGroup = A10000000000000000000031 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000020 /* AtlasIPhone */, A10000000000000000000023 /* AtlasIPhoneTests */, ); };
+/* End PBXProject section */
+
+/* Begin PBXBuildFile section */
+/* End PBXBuildFile section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000053 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000056 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000052 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000055 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000051 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000054 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000000061 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A10000000000000000000020 /* AtlasIPhone */; targetProxy = A10000000000000000000004 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000021 /* AtlasIPhone.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AtlasIPhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000022 /* AtlasIPhoneTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AtlasIPhoneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000070 /* Debug project */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ANALYZER_NONNULL = YES; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
+		A10000000000000000000071 /* Release project */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ANALYZER_NONNULL = YES; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Release; };
+		A10000000000000000000072 /* Debug app */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; ENABLE_TESTABILITY = YES; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Opera+ Atlas"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = plus.opera.atlasiphone; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTS_MACCATALYST = NO; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		A10000000000000000000073 /* Release app */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Opera+ Atlas"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = plus.opera.atlasiphone; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTS_MACCATALYST = NO; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Release; };
+		A10000000000000000000074 /* Debug tests */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = plus.opera.atlasiphone.tests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AtlasIPhone.app/AtlasIPhone"; BUNDLE_LOADER = "$(TEST_HOST)"; }; name = Debug; };
+		A10000000000000000000075 /* Release tests */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = plus.opera.atlasiphone.tests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AtlasIPhone.app/AtlasIPhone"; BUNDLE_LOADER = "$(TEST_HOST)"; }; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000040 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000070 /* Debug project */, A10000000000000000000071 /* Release project */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000041 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000072 /* Debug app */, A10000000000000000000073 /* Release app */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A10000000000000000000042 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000074 /* Debug tests */, A10000000000000000000075 /* Release tests */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+	};
+	rootObject = A10000000000000000000010 /* Project object */;
+}

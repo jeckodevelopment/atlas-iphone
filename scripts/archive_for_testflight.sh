@@ -10,10 +10,8 @@ if [[ -z "${APPLE_DEVELOPMENT_TEAM:-}" ]]; then
   echo "Configure the team and automatic signing in Xcode before archiving." >&2
   exit 2
 fi
-command -v xcodegen >/dev/null || { echo "Install XcodeGen first: brew install xcodegen" >&2; exit 2; }
 command -v xcodebuild >/dev/null || { echo "Xcode is required on macOS." >&2; exit 2; }
 swift scripts/generate_app_icon.swift
-xcodegen generate
 mkdir -p build/archives
 
 xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone \
