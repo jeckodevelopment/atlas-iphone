@@ -261,7 +261,7 @@ struct AtlasGuide: Codable {
     let entityImages: [String: AtlasArtwork]
     var workEditorial: [AtlasWorkEditorial]? = nil
     var composerProfiles: [String: AtlasComposerProfile]? = nil
-    var venueProfiles: [String: AtlasVenueProfile]? = nil
+    var venueProfiles: [AtlasVenueProfile]? = nil
 
     var workEditorialByID: [String: AtlasWorkEditorial] {
         Dictionary((workEditorial ?? []).map { ($0.work_id, $0) }, uniquingKeysWith: { first, _ in first })
