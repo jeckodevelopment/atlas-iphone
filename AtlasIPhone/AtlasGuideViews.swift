@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct GuideRootView: View {
-    @EnvironmentObject private var catalogStore: AtlasStore
-    @StateObject private var guideStore = AtlasGuideStore()
+    @EnvironmentObject private var guideStore: AtlasGuideStore
 
     var body: some View {
         TabView {
@@ -15,11 +14,6 @@ struct GuideRootView: View {
         }
         .tint(AtlasEditorialStyle.accent)
         .environmentObject(guideStore)
-        .task(id: catalogStore.catalog?.reviewedOn) {
-            if let catalog = catalogStore.catalog {
-                await guideStore.refresh(catalog: catalog)
-            }
-        }
     }
 }
 struct GuideArtworkView: View {
@@ -141,16 +135,8 @@ struct GuideInScenaView: View {
             .searchable(text: $query, prompt: "Opera, compositore o teatro")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink { GuideSettingsView() } label: {
-                        Image(systemName: "gearshape")
-                    }
-                    .accessibilityLabel("Impostazioni")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink { GuideCalendarView() } label: {
-                        Image(systemName: "calendar")
-                    }
-                    .accessibilityLabel("Apri calendario")
+                    NavigationLink { GuideCalendarView() } label: { Image(systemName: "calendar") }
+                        .accessibilityLabel("Apri calendario")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -160,11 +146,13 @@ struct GuideInScenaView: View {
                                 await guideStore.refresh(catalog: catalog)
                             }
                         }
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
+                    } label: { Image(systemName: "arrow.clockwise") }
                     .disabled(store.loading || guideStore.isLoading)
                     .accessibilityLabel("Aggiorna catalogo")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { GuideSettingsView() } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Impostazioni")
                 }
             }
         }

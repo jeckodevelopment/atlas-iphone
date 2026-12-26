@@ -30,19 +30,33 @@ struct AtlasIPhoneApp: App {
 
 struct AtlasLaunchView: View {
     var body: some View {
-        ZStack {
-            AtlasEditorialStyle.brand.ignoresSafeArea()
-            VStack(spacing: 22) {
-                Image("AtlasLogo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 230, height: 72)
-                    .accessibilityLabel("Opera+ Atlas")
-                ProgressView("Caricamento di Atlas…")
-                    .tint(AtlasEditorialStyle.gold)
-                    .foregroundStyle(.white)
+        GeometryReader { proxy in
+            ZStack {
+                Image("AtlasLaunch").resizable().scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height).clipped()
+                LinearGradient(
+                    colors: [.black.opacity(0.10), AtlasEditorialStyle.brand.opacity(0.55), .black.opacity(0.78)],
+                    startPoint: .top, endPoint: .bottom
+                )
+                VStack(spacing: 18) {
+                    Spacer()
+                    Image("AtlasLogo").resizable().scaledToFit()
+                        .frame(width: min(proxy.size.width * 0.62, 260), height: 82)
+                        .accessibilityLabel("Opera+ Atlas")
+                    Text("LA LIRICA, DA VICINO")
+                        .font(.system(.caption, design: .serif).weight(.semibold))
+                        .tracking(2.4).foregroundStyle(.white.opacity(0.92))
+                    Spacer()
+                    ProgressView().tint(AtlasEditorialStyle.gold)
+                    Text("Caricamento di Atlas…")
+                        .font(.footnote.weight(.medium)).foregroundStyle(.white)
+                    Spacer().frame(height: 34)
+                }
+                .padding(.horizontal, 28)
             }
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
+        .ignoresSafeArea()
     }
 }
 

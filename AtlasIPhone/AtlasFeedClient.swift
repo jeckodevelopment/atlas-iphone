@@ -17,10 +17,12 @@ struct AtlasFeedClient {
             throw AtlasError.invalidManifest
         }
 
-        let works: AtlasWorksFeed = try await channel("works", manifest: manifest)
-        let venues: AtlasVenuesFeed = try await channel("venues", manifest: manifest)
-        let stagings: AtlasStagingsFeed = try await channel("stagings", manifest: manifest)
-        let performances: AtlasPerformancesFeed = try await channel("performances", manifest: manifest)
+        async let worksTask: AtlasWorksFeed = channel("works", manifest: manifest)
+        async let venuesTask: AtlasVenuesFeed = channel("venues", manifest: manifest)
+        async let stagingsTask: AtlasStagingsFeed = channel("stagings", manifest: manifest)
+        async let performancesTask: AtlasPerformancesFeed = channel("performances", manifest: manifest)
+        let (works, venues, stagings, performances) =
+            try await (worksTask, venuesTask, stagingsTask, performancesTask)
         guard works.schema_version == 2, venues.schema_version == 2,
               stagings.schema_version == 2, performances.schema_version == 2,
               works.works.count == manifest.files["works"]?.count,
