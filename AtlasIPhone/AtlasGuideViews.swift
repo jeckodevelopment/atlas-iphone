@@ -236,6 +236,7 @@ struct GuideCalendarView: View {
 
 struct GuideEventDetailView: View {
     @EnvironmentObject private var store: AtlasStore
+    @EnvironmentObject private var guideStore: AtlasGuideStore
     let event: AtlasGuideEvent
 
     var body: some View {
@@ -251,7 +252,13 @@ struct GuideEventDetailView: View {
                         Text(event.location).font(.subheadline)
                     }
                 }
-                ArtworkCreditsView(artwork: event.artwork)
+            }
+            if let guide = guideStore.guide {
+                ForEach(event.workIDs, id: \.self) { workID in
+                    if let editorial = guide.workEditorialByID[workID] {
+                        AtlasWorkEditorialSection(editorial: editorial)
+                    }
+                }
             }
             Section("Rappresentazioni") {
                 ForEach(event.dates) { date in
@@ -262,6 +269,10 @@ struct GuideEventDetailView: View {
                 Section {
                     Link("Scheda completa su Opera+ Atlas", destination: link)
                 }
+            }
+            if event.artwork != nil {
+                Section { ArtworkCreditsView(artwork: event.artwork) }
+                    .listRowBackground(Color.clear)
             }
         }
         .navigationTitle("In scena")
@@ -294,6 +305,45 @@ struct ArtworkCreditsView: View {
                 }
                 if let link = verifiedURL(artwork.sourceURL) {
                     Link("Fonte dell'immagine", destination: link).font(.caption2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+struct AtlasWorkEditorialSection: View {
+    let editorial: AtlasWorkEditorial
+
+    private var premiere: String? {
+        guard let history = editorial.history else { return nil }
+        var details: [String] = []
+        if let year = history.premiere_year { details.append(String(year)) }
+        if let venue = history.premiere_venue, !venue.isEmpty { details.append(venue) }
+        if let city = history.premiere_city, !city.isEmpty { details.append(city) }
+        return details.isEmpty ? nil : details.joined(separator: " · ")
+    }
+
+    var body: some View {
+        Section(editorial.title) {
+            if let synopsis = editorial.synopsis, !synopsis.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Sinossi").font(.subheadline.weight(.semibold))
+                    Text(synopsis).font(.body)
+                }
+            }
+            if let premiere {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Prima rappresentazione").font(.subheadline.weight(.semibold))
+                    Text(premiere)
+                    if let librettist = editorial.history?.librettist, !librettist.isEmpty {
+                        Text("Libretto: " + librettist).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            ForEach(Array((editorial.history?.sources ?? []).enumerated()), id: \.offset) { _, value in
+                if let source = verifiedURL(value) {
+                    Link("Fonte storica", destination: source).font(.caption)
                 }
             }
         }
@@ -421,8 +471,20 @@ struct GuideEntityDetailView: View {
     @EnvironmentObject private var guideStore: AtlasGuideStore
     let entity: AtlasPublicEntity
 
+    private var guide: AtlasGuide? { guideStore.guide }
+    private var artwork: AtlasArtwork? { guide?.entityImages[entity.type + ":" + entity.id] }
+    private var workEditorial: AtlasWorkEditorial? {
+        entity.type == "opera" ? guide?.workEditorialByID[entity.id] : nil
+    }
+    private var venue: AtlasVenueProfile? {
+        entity.type == "theatre" ? guide?.venueProfilesByID[entity.id] : nil
+    }
+    private var composer: AtlasComposerProfile? {
+        entity.type == "composer" ? guide?.composerProfiles?[entity.id] : nil
+    }
+
     private var relatedEvents: [AtlasGuideEvent] {
-        guard let guide = guideStore.guide else { return [] }
+        guard let guide else { return [] }
         switch entity.type {
         case "opera":
             return guide.events.filter { $0.workIDs.contains(entity.id) }
@@ -440,17 +502,78 @@ struct GuideEntityDetailView: View {
     var body: some View {
         List {
             Section {
-                HStack(alignment: .top) {
-                    GuideArtworkView(artwork: guideStore.guide?.entityImages[entity.type + ":" + entity.id], height: 155)
+                HStack(alignment: .top, spacing: 14) {
+                    GuideArtworkView(artwork: artwork, height: 155)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(entity.title).font(.title2).fontWeight(.semibold)
+                        Text(entity.title).font(.system(.title2, design: .serif).weight(.semibold))
                         if let subtitle = entity.subtitle { Text(subtitle).foregroundStyle(.secondary) }
                     }
                 }
-                ArtworkCreditsView(artwork: guideStore.guide?.entityImages[entity.type + ":" + entity.id])
             }
+
+            if let workEditorial {
+                AtlasWorkEditorialSection(editorial: workEditorial)
+            }
+
+            if let composer {
+                Section("Profilo") {
+                    if let years = composer.years, !years.isEmpty {
+                        LabeledContent("Vita", value: years)
+                    }
+                    if let birth = composer.birth, !birth.isEmpty {
+                        LabeledContent("Nascita", value: birth)
+                    }
+                    if let death = composer.death, !death.isEmpty {
+                        LabeledContent("Morte", value: death)
+                    }
+                    if let biography = composer.biography, !biography.isEmpty {
+                        Text(biography).font(.body)
+                    }
+                    ForEach(Array((composer.sources ?? []).enumerated()), id: \.offset) { _, source in
+                        if let url = verifiedURL(source.url) {
+                            Link(source.label ?? "Fonte biografica", destination: url).font(.caption)
+                        }
+                    }
+                }
+            }
+
+            if let venue {
+                if let description = venue.description, !description.isEmpty {
+                    Section("Il teatro") { Text(description) }
+                }
+                if let history = venue.history, !history.isEmpty {
+                    Section("Storia del teatro") { Text(history) }
+                }
+                if let address = venue.address, !address.isEmpty {
+                    Section("Indirizzo") {
+                        Text([address, venue.city].filter { !$0.isEmpty }.joined(separator: ", "))
+                        if let map = appleMapsURL(address: address, city: venue.city) {
+                            Link(destination: map) {
+                                Label("Apri in Mappe", systemImage: "map")
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                        }
+                        if let website = verifiedURL(venue.website) {
+                            Link("Sito del teatro", destination: website).font(.subheadline)
+                        }
+                    }
+                }
+            }
+
+            if entity.type == "composer", let works = store.catalog?.works.filter({ $0.composer == entity.title }), !works.isEmpty {
+                Section("Opere in Atlas") {
+                    ForEach(works) { work in
+                        if let workEntity = guide?.entities.first(where: { $0.type == "opera" && $0.id == work.id }) {
+                            NavigationLink(work.title) { GuideEntityDetailView(entity: workEntity) }
+                        } else {
+                            Text(work.title)
+                        }
+                    }
+                }
+            }
+
             if !relatedEvents.isEmpty {
-                Section("Prossime rappresentazioni") {
+                Section(entity.type == "theatre" ? "Prossime produzioni" : "Prossime rappresentazioni") {
                     ForEach(relatedEvents) { event in
                         NavigationLink { GuideEventDetailView(event: event) } label: { GuideEventRow(event: event) }
                     }
@@ -459,10 +582,16 @@ struct GuideEntityDetailView: View {
             if let link = verifiedURL(entity.url) {
                 Section { Link("Apri la scheda su Opera+ Atlas", destination: link) }
             }
+            if artwork != nil {
+                Section { ArtworkCreditsView(artwork: artwork) }
+                    .listRowBackground(Color.clear)
+            }
         }
         .navigationTitle(entity.type == "opera" ? "Opera" : entity.type == "theatre" ? "Teatro" : "Compositore")
         .navigationBarTitleDisplayMode(.inline)
         .atlasBrandNavigation()
+        .scrollContentBackground(.hidden)
+        .background(AtlasEditorialStyle.canvas)
         .toolbar {
             Button {
                 let key = entity.type == "opera" ? "work" : entity.type == "theatre" ? "venue" : "composer"
@@ -478,6 +607,14 @@ struct GuideEntityDetailView: View {
         let key = entity.type == "opera" ? "work" : entity.type == "theatre" ? "venue" : "composer"
         return store.isFavorite(key, id: entity.id)
     }
+}
+
+private func appleMapsURL(address: String, city: String) -> URL? {
+    var components = URLComponents()
+    components.scheme = "https"
+    components.host = "maps.apple.com"
+    components.queryItems = [URLQueryItem(name: "q", value: [address, city].filter { !$0.isEmpty }.joined(separator: ", "))]
+    return components.url
 }
 
 struct GuideFestivalDetailView: View {
@@ -496,7 +633,6 @@ struct GuideFestivalDetailView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                ArtworkCreditsView(artwork: guideStore.guide?.festivalImages[festival.id])
                 if let text = festival.description { Text(text) }
             }
             if let guide = guideStore.guide {
@@ -514,6 +650,10 @@ struct GuideFestivalDetailView: View {
             }
             if let source = verifiedURL(festival.official_url) {
                 Section { Link("Sito ufficiale del festival", destination: source) }
+            }
+            if let artwork = guideStore.guide?.festivalImages[festival.id] {
+                Section { ArtworkCreditsView(artwork: artwork) }
+                    .listRowBackground(Color.clear)
             }
         }
         .navigationTitle("Festival")
