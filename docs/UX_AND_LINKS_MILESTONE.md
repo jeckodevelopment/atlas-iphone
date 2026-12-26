@@ -1,7 +1,7 @@
 # Lotto iOS — UI editoriale e collegamenti ufficiali
 
 ## Scopo
-Rifinire la prima guida iPhone senza introdurre nuovi backend né modificare la repository `opera-atlas`. Il linguaggio visuale segue l'alternativa A: impaginazione sobria, sfondo sistema chiaro/scuro, card arrotondate, titoli serif discreti e immagini **intere** (senza ritagli), provenienti da Atlas.
+Rifinire la prima guida iPhone senza introdurre nuovi backend né modificare la repository `opera-atlas`. Il linguaggio visuale segue l’alternativa B: intestazione bordeaux con logo ufficiale, palette avorio e oro, home più immersiva, card compatte e titoli serif. Le immagini provenienti da Atlas restano proporzionate e senza tagli arbitrari.
 
 ## Implementazioni
 - Intestazione «Scopri l’opera in scena» con riepilogo dinamico della ricerca.

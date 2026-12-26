@@ -6,13 +6,15 @@ La nuova app vive esclusivamente in \`jeckodevelopment/atlas-iphone\`. Nessun fi
 
 ## Già implementato nel primo scaffold
 
-- App SwiftUI con quattro tab (In scena, Esplora, Preferiti, Impostazioni).
+- App SwiftUI con tre schede principali (In scena, Esplora, Preferiti); Impostazioni è raggiungibile dall’ingranaggio.
 - Catalogo v2 scaricato dal manifest pubblico Atlas e da quattro file indirizzati per hash.
 - Verifica SHA-256, versione schema, quantità e referential integrity; la cache last-known-good è scritta solo dopo validazione.
 - Ricerca per opera, compositore e sede, periodo e città manuale.
 - Produzioni con date future valide, esclusione cancellazioni, orari mancanti espliciti.
 - Schede sintetiche opera/teatro/compositore/produzione, URL canoniche e collegamenti a fonti HTTPS.
 - Preferiti in UserDefaults locali; nessun account o tracking. Placeholder neutri finché non è concluso l'audit dei diritti iOS.
+- Direzione visiva aggiornata all’alternativa B: intestazione con logo ufficiale, palette bordeaux/avorio/oro, card più compatte e segnalibro a nastro per i preferiti.
+- Calendario dedicato accessibile da In scena; le opzioni locali restano nella pagina Impostazioni.
 - Test di base per date, cancellazioni, integrità e hash.
 
 ## Da implementare prima di dichiarare «MVP completo»

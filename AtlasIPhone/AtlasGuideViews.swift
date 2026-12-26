@@ -7,13 +7,11 @@ struct GuideRootView: View {
     var body: some View {
         TabView {
             GuideInScenaView()
-                .tabItem { Label("In scena", systemImage: "calendar") }
+                .tabItem { Label("In scena", systemImage: "theatermasks") }
             GuideExploreView()
                 .tabItem { Label("Esplora", systemImage: "magnifyingglass") }
             GuideFavoritesView()
-                .tabItem { Label("Preferiti", systemImage: "heart") }
-            GuideSettingsView()
-                .tabItem { Label("Impostazioni", systemImage: "gearshape") }
+                .tabItem { Label("Preferiti", systemImage: "bookmark") }
         }
         .tint(AtlasEditorialStyle.accent)
         .environmentObject(guideStore)
@@ -24,7 +22,6 @@ struct GuideRootView: View {
         }
     }
 }
-
 struct GuideArtworkView: View {
     let artwork: AtlasArtwork?
     var height: CGFloat = 88
@@ -140,26 +137,100 @@ struct GuideInScenaView: View {
                 }
             }
             .navigationTitle("In scena")
+            .atlasBrandNavigation()
             .searchable(text: $query, prompt: "Opera, compositore o teatro")
             .toolbar {
-                Button {
-                    Task {
-                        await store.refresh()
-                        if let catalog = store.catalog {
-                            await guideStore.refresh(catalog: catalog)
-                        }
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { GuideSettingsView() } label: {
+                        Image(systemName: "gearshape")
                     }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
+                    .accessibilityLabel("Impostazioni")
                 }
-                .disabled(store.loading || guideStore.isLoading)
-                .accessibilityLabel("Aggiorna catalogo")
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { GuideCalendarView() } label: {
+                        Image(systemName: "calendar")
+                    }
+                    .accessibilityLabel("Apri calendario")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Task {
+                            await store.refresh()
+                            if let catalog = store.catalog {
+                                await guideStore.refresh(catalog: catalog)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .disabled(store.loading || guideStore.isLoading)
+                    .accessibilityLabel("Aggiorna catalogo")
+                }
             }
         }
     }
 
     private func cities(in guide: AtlasGuide) -> [String] {
         Array(Set(guide.events.flatMap { $0.dates.map(\.city) })).sorted()
+    }
+}
+
+struct GuideCalendarEntry: Identifiable {
+    let event: AtlasGuideEvent
+    let date: AtlasGuideDate
+    var id: String { event.id + ":" + date.id }
+}
+
+struct GuideCalendarView: View {
+    @EnvironmentObject private var guideStore: AtlasGuideStore
+
+    private var entries: [GuideCalendarEntry] {
+        (guideStore.guide?.events ?? [])
+            .flatMap { event in event.dates.map { GuideCalendarEntry(event: event, date: $0) } }
+            .filter { $0.date.localDate >= AtlasDates.today }
+            .sorted { ($0.date.localDate, $0.date.startsAt ?? "") < ($1.date.localDate, $1.date.startsAt ?? "") }
+    }
+
+    var body: some View {
+        Group {
+            if guideStore.guide != nil {
+                List {
+                    if entries.isEmpty {
+                        ContentUnavailableView("Nessuna recita in calendario",
+                            systemImage: "calendar.badge.exclamationmark",
+                            description: Text("Le prossime date appariranno quando saranno pubblicate da Atlas."))
+                    } else {
+                        ForEach(entries) { entry in
+                            NavigationLink {
+                                GuideEventDetailView(event: entry.event)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(AtlasDates.label(entry.date.localDate))
+                                        .font(.system(.headline, design: .serif).weight(.semibold))
+                                    Text(entry.event.title)
+                                        .font(.system(.body, design: .serif).weight(.semibold))
+                                    Text(entry.date.venueName + " · " + entry.date.city)
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                    Text(entry.date.timeLabel)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 5)
+                            }
+                        }
+                    }
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .background(AtlasEditorialStyle.canvas)
+            } else {
+                ProgressView("Caricamento calendario…")
+            }
+        }
+        .navigationTitle("Calendario")
+        .navigationBarTitleDisplayMode(.inline)
+        .atlasBrandNavigation()
     }
 }
 
@@ -195,13 +266,14 @@ struct GuideEventDetailView: View {
         }
         .navigationTitle("In scena")
         .navigationBarTitleDisplayMode(.inline)
+        .atlasBrandNavigation()
         .scrollContentBackground(.hidden)
         .background(AtlasEditorialStyle.canvas)
         .toolbar {
             Button {
                 store.toggleFavorite("event", id: event.id)
             } label: {
-                Image(systemName: store.isFavorite("event", id: event.id) ? "heart.fill" : "heart")
+                Image(systemName: store.isFavorite("event", id: event.id) ? "bookmark.fill" : "bookmark")
             }
             .accessibilityLabel(store.isFavorite("event", id: event.id) ? "Rimuovi dai preferiti" : "Salva tra i preferiti")
         }
@@ -228,6 +300,35 @@ struct ArtworkCreditsView: View {
     }
 }
 
+struct GuideCategoryPicker: View {
+    @Binding var selected: String
+    let categories: [String]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(categories, id: \.self) { category in
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.15)) { selected = category }
+                    } label: {
+                        Text(category)
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 13)
+                            .padding(.vertical, 9)
+                            .foregroundStyle(selected == category ? Color.white : AtlasEditorialStyle.accent)
+                            .background(selected == category ? AtlasEditorialStyle.brand : AtlasEditorialStyle.surface,
+                                        in: Capsule())
+                            .overlay { Capsule().strokeBorder(AtlasEditorialStyle.mutedBorder) }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.vertical, 3)
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
+
 struct GuideExploreView: View {
     @EnvironmentObject private var guideStore: AtlasGuideStore
     @State private var selected = "Opere"
@@ -239,10 +340,13 @@ struct GuideExploreView: View {
             Group {
                 if let guide = guideStore.guide {
                     List {
-                        Picker("Categoria", selection: $selected) {
-                            ForEach(categories, id: \.self) { category in Text(category).tag(category) }
-                        }
-                        .pickerStyle(.menu)
+                        Text("Esplora")
+                            .font(.system(.largeTitle, design: .serif).weight(.medium))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                        GuideCategoryPicker(selected: $selected, categories: categories)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                         if selected == "Produzioni" {
                             let events = guide.events.filter {
                                 search.isEmpty || $0.title.localizedCaseInsensitiveContains(search)
@@ -298,6 +402,15 @@ struct GuideExploreView: View {
                 }
             }
             .navigationTitle("Esplora")
+            .atlasBrandNavigation()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { GuideSettingsView() } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Impostazioni")
+                }
+            }
             .searchable(text: $search, prompt: "Cerca in Atlas")
         }
     }
@@ -349,12 +462,13 @@ struct GuideEntityDetailView: View {
         }
         .navigationTitle(entity.type == "opera" ? "Opera" : entity.type == "theatre" ? "Teatro" : "Compositore")
         .navigationBarTitleDisplayMode(.inline)
+        .atlasBrandNavigation()
         .toolbar {
             Button {
                 let key = entity.type == "opera" ? "work" : entity.type == "theatre" ? "venue" : "composer"
                 store.toggleFavorite(key, id: entity.id)
             } label: {
-                Image(systemName: favorite ? "heart.fill" : "heart")
+                Image(systemName: favorite ? "bookmark.fill" : "bookmark")
             }
             .accessibilityLabel(favorite ? "Rimuovi dai preferiti" : "Salva tra i preferiti")
         }
@@ -403,9 +517,10 @@ struct GuideFestivalDetailView: View {
             }
         }
         .navigationTitle("Festival")
+        .atlasBrandNavigation()
         .toolbar {
             Button { store.toggleFavorite("festival", id: festival.id) } label: {
-                Image(systemName: store.isFavorite("festival", id: festival.id) ? "heart.fill" : "heart")
+                Image(systemName: store.isFavorite("festival", id: festival.id) ? "bookmark.fill" : "bookmark")
             }
             .accessibilityLabel("Salva festival")
         }
@@ -421,6 +536,10 @@ struct GuideFavoritesView: View {
             Group {
                 if let guide = guideStore.guide {
                     List {
+                        Text("Preferiti")
+                            .font(.system(.largeTitle, design: .serif).weight(.medium))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                         Section("Spettacoli") {
                             ForEach(guide.events.filter { store.isFavorite("event", id: $0.id) }) { event in
                                 NavigationLink { GuideEventDetailView(event: event) } label: { GuideEventRow(event: event) }
@@ -443,10 +562,19 @@ struct GuideFavoritesView: View {
                         }
                     }
                 } else {
-                    ContentUnavailableView("Catalogo non disponibile", systemImage: "heart")
+                    ContentUnavailableView("Catalogo non disponibile", systemImage: "bookmark")
                 }
             }
             .navigationTitle("Preferiti")
+            .atlasBrandNavigation()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink { GuideSettingsView() } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Impostazioni")
+                }
+            }
         }
     }
 }
@@ -456,8 +584,7 @@ struct GuideSettingsView: View {
     @AppStorage("atlas.preferredCity") private var city = "Tutta Italia"
 
     var body: some View {
-        NavigationStack {
-            Form {
+        Form {
                 Section("Preferenze") {
                     Picker("Città", selection: $city) {
                         Text("Tutta Italia").tag("Tutta Italia")
@@ -479,7 +606,8 @@ struct GuideSettingsView: View {
                 }
             }
             .navigationTitle("Impostazioni")
-        }
+            .navigationBarTitleDisplayMode(.inline)
+            .atlasBrandNavigation()
     }
 }
 

@@ -15,14 +15,14 @@ App nativa iPhone per scoprire **dove e quando vedere l'opera**. Progetto cultur
 
 La guida personale alla lirica: prossime rappresentazioni e filtri geografici, ricerca per opere/compositori/teatri/produzioni, schede di dettaglio, collegamenti alle biglietterie ufficiali *solo se verificati* e preferiti locali senza account.
 
-Direzione grafica: **Alternativa A**, editoriale e sobria; card arrotondate, tipografia raffinata, immagini proporzionate e spaziature ariose.
+Direzione grafica: **Alternativa B**, editoriale e più immersiva; intestazione bordeaux con logo ufficiale, card compatte, palette avorio e oro e immagini sempre proporzionate. La navigazione principale ha tre schede: In scena, Esplora e Preferiti. I preferiti usano un segnalibro a nastro; Impostazioni è raggiungibile dall’ingranaggio.
 
 ### Prima versione (MVP)
 
 - **In scena** — produzioni con prossime recite, ricerca e filtri periodo/città/teatro, dettagli e collegamento ufficiale.
 - **Esplora** — opere, compositori, teatri, produzioni e festival, legati dalle identità canoniche.
-- **Preferiti** — locali su iPhone (nessun account/sincronizzazione obbligatori).
-- **Impostazioni** — città/periodo predefiniti, privacy e crediti.
+- **Preferiti** — locali su iPhone (nessun account/sincronizzazione obbligatori), con opere, recite, produzioni, teatri e festival salvati.
+- **Impostazioni** — città/periodo predefiniti, privacy e crediti, accessibili dall’ingranaggio nelle schermate principali.
 - Dettaglio opera → produzione → singole recite; eventi composti, dittici, coproduzioni e tournée conservano la propria identità.
 
 Fuori perimetro MVP: login, vendita in-app, notifiche push, community, backend dedicato, Android.

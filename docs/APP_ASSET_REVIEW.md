@@ -11,7 +11,9 @@ In repository, `scripts/generate_app_icon.swift` crea deterministicamente l'icon
 - Output generato: `Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png`
 - Prima di App Store Connect: controllare resa sul dock iPhone, leggibilità a 60×60 e licenza/identità del marchio; ottenere approvazione definitiva.
 
-## Screenshot reali (non mockup)
+## Logo ufficiale e screenshot reali (non mockup)
+
+L’intestazione usa il wordmark SVG ufficiale `site/atlas-logo.svg` proveniente dalla repository Atlas, incluso localmente in `Resources/Assets.xcassets/AtlasLogo.imageset`. L’app non dipende da un download del logo a runtime.
 
 Il workflow `.github/workflows/simulator-screenshots.yml` usa il vero simulatore iPhone, installa la build compilata e acquisisce **In scena** in modalità chiara e scura, con le eventuali condizioni reali di rete. Gli artifact GitHub sono disponibili per 30 giorni.
 
