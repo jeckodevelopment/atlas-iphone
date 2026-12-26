@@ -21,7 +21,7 @@ La nuova app vive esclusivamente in \`jeckodevelopment/atlas-iphone\`. Nessun fi
 2. **Immagini e diritti:** verificare licenze, crediti e condizioni d’uso per la distribuzione iOS. I dati immagine arrivano da Atlas; la presenza di un’immagine nel feed non concede automaticamente diritti di riutilizzo.
 3. **Esperienza e accessibilità:** completare revisione su dispositivo, dimensioni testo, VoiceOver, stati vuoti e accessibilità dei controlli.
 4. **Robustezza:** completare verifiche su cache corrotta, campi opzionali, cambio ora, date limite e disponibilità dei feed complementari.
-5. **Icona e rilascio:** scegliere l’icona definitiva, preparare privacy e schermate App Store, poi configurare firma e collaudo TestFlight con l’account sviluppatore.
+5. **Icona e rilascio:** icona definitiva inserita nell’asset catalogo; preparare privacy e schermate App Store, poi configurare firma e collaudo TestFlight con l’account sviluppatore.
 
 ## Confine dei dati
 
