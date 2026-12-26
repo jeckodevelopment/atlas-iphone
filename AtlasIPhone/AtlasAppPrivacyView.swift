@@ -22,7 +22,7 @@ struct AtlasAppPrivacyView: View {
                 Text("Aprire una scheda di Opera+ Atlas, Mappe o un sito ufficiale può trasferire la navigazione a un servizio esterno, soggetto alle proprie condizioni e politiche privacy.")
             }
             Section {
-                Text("Queste informazioni descrivono il funzionamento della versione di prova. L'informativa legale e le dichiarazioni App Privacy dovranno essere confermate prima della distribuzione.")
+                Text("Queste informazioni descrivono i dati gestiti dall'app e le connessioni ai servizi esterni.")
                     .foregroundStyle(.secondary)
                     .font(.footnote)
             }
