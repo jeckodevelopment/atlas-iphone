@@ -84,6 +84,7 @@ struct AtlasPublicEntity: Codable, Identifiable {
     let url: String?
     let image: AtlasPublicImage?
     let fallback_image: AtlasPublicImage?
+    let editorial_image: AtlasPublicImage?
     let work_ids: [String]?
 }
 struct AtlasEntitiesFeed: Decodable {
@@ -334,9 +335,9 @@ enum AtlasGuideAssembler {
                 return art
             }
             guard let entity = entityIndex[type + ":" + id] else { return nil }
-            // Respect the exact published image and its credit; no arbitrary image scraping.
-            for image in [entity.image, entity.fallback_image].compactMap({ $0 }) {
-                if image.rights_status == "reuse_not_established" { continue }
+            // This is a companion view of Atlas: use the image Atlas publishes and
+            // keep its supplied credit, license text, and source link with it.
+            for image in [entity.image, entity.fallback_image, entity.editorial_image].compactMap({ $0 }) {
                 if let art = AtlasArtwork(url: image.url, alt: image.alt, credit: image.credit,
                     license: image.license, sourceURL: image.source_url) { return art }
             }
@@ -461,7 +462,7 @@ enum AtlasGuideAssembler {
                     sourceURL: record.source_url ?? profile.photo_source_url)
             }
             if art == nil, let file = profile.photo_file,
-               let source = profile.photo_source_url, source.contains("commons.wikimedia.org/wiki/File/") {
+               let source = profile.photo_source_url, source.contains("commons.wikimedia.org/wiki/File:") {
                 let fileName = file.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? file
                 art = AtlasArtwork(
                     url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/" + fileName + "?width=960",
@@ -469,10 +470,12 @@ enum AtlasGuideAssembler {
                     credit: profile.photo_credit ?? "Wikimedia Commons",
                     license: profile.photo_license, sourceURL: source)
             }
-            if art == nil, let license = profile.photo_license,
-               let credit = profile.photo_credit, let source = profile.photo_source_url {
-                art = AtlasArtwork(url: profile.photo_url, alt: profile.photo_alt,
-                    credit: credit, license: license, sourceURL: source)
+            if art == nil, let imageURL = profile.photo_url {
+                art = AtlasArtwork(url: imageURL,
+                    alt: profile.photo_alt ?? "Teatro " + profile.name,
+                    credit: profile.photo_credit,
+                    license: profile.photo_license,
+                    sourceURL: profile.photo_source_url ?? imageURL)
             }
             if let art { artForEntities["theatre:" + venueID] = art }
         }
