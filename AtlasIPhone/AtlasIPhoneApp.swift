@@ -3,12 +3,45 @@ import SwiftUI
 @main
 struct AtlasIPhoneApp: App {
     @StateObject private var store = AtlasStore()
+    @StateObject private var guideStore = AtlasGuideStore()
 
     var body: some Scene {
         WindowGroup {
-            GuideRootView()
-                .environmentObject(store)
-                .task { await store.refresh() }
+            Group {
+                if guideStore.guide == nil,
+                   guideStore.offlineMessage == nil,
+                   store.message == nil {
+                    AtlasLaunchView()
+                } else {
+                    GuideRootView()
+                }
+            }
+            .environmentObject(store)
+            .environmentObject(guideStore)
+            .task {
+                await store.refresh()
+                if let catalog = store.catalog {
+                    await guideStore.refresh(catalog: catalog)
+                }
+            }
+        }
+    }
+}
+
+struct AtlasLaunchView: View {
+    var body: some View {
+        ZStack {
+            AtlasEditorialStyle.brand.ignoresSafeArea()
+            VStack(spacing: 22) {
+                Image("AtlasLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 230, height: 72)
+                    .accessibilityLabel("Opera+ Atlas")
+                ProgressView("Caricamento di Atlas…")
+                    .tint(AtlasEditorialStyle.gold)
+                    .foregroundStyle(.white)
+            }
         }
     }
 }
