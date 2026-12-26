@@ -116,6 +116,64 @@ struct AtlasLocalizedFeed: Decodable {
     let commons: [String: AtlasLocalizedImage]?
 }
 
+struct AtlasWorkEditorialFeed: Decodable {
+    let schema_version: Int
+    let works: [AtlasWorkEditorial]
+}
+struct AtlasWorkEditorial: Codable, Identifiable {
+    let work_id: String
+    let title: String
+    let composer: String?
+    let synopsis: String?
+    let history: AtlasWorkHistory?
+    var id: String { work_id }
+}
+struct AtlasWorkHistory: Codable {
+    let librettist: String?
+    let premiere_year: Int?
+    let premiere_venue: String?
+    let premiere_city: String?
+    let sources: [String]?
+}
+struct AtlasComposerProfilesFeed: Decodable {
+    let schema_version: Int
+    let profiles: [String: AtlasComposerProfile]
+}
+struct AtlasComposerProfile: Codable {
+    let years: String?
+    let birth: String?
+    let death: String?
+    let biography: String?
+    let sources: [AtlasEditorialSource]?
+}
+struct AtlasEditorialSource: Codable {
+    let label: String?
+    let url: String?
+}
+struct AtlasVenueDirectoryFeed: Decodable {
+    let schema_version: Int
+    let reviewed_on: String?
+    let venues: [AtlasVenueProfile]
+}
+struct AtlasVenueProfile: Codable, Identifiable {
+    let id: String
+    let canonical_venue_id: String?
+    let name: String
+    let city: String
+    let region: String?
+    let address: String?
+    let description: String?
+    let history: String?
+    let website: String?
+    let source_url: String?
+    let photo_file: String?
+    let photo_url: String?
+    let photo_source_url: String?
+    let photo_credit: String?
+    let photo_license: String?
+    let photo_alt: String?
+}
+
 struct AtlasArtwork: Codable {
     let url: String
     let alt: String
@@ -189,6 +247,19 @@ struct AtlasGuide: Codable {
     let festivals: [AtlasFestival]
     let festivalImages: [String: AtlasArtwork]
     let entityImages: [String: AtlasArtwork]
+    var workEditorial: [AtlasWorkEditorial]? = nil
+    var composerProfiles: [String: AtlasComposerProfile]? = nil
+    var venueProfiles: [String: AtlasVenueProfile]? = nil
+
+    var workEditorialByID: [String: AtlasWorkEditorial] {
+        Dictionary((workEditorial ?? []).map { ($0.work_id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+    var venueProfilesByID: [String: AtlasVenueProfile] {
+        Dictionary((venueProfiles ?? []).compactMap { profile in
+            guard let venueID = profile.canonical_venue_id else { return nil }
+            return (venueID, profile)
+        }, uniquingKeysWith: { first, _ in first })
+    }
 
     func upcoming(in days: Int, city: String, matching query: String) -> [AtlasGuideEvent] {
         let start = AtlasDates.today
@@ -219,7 +290,10 @@ enum AtlasGuideAssembler {
         festivals: [AtlasFestival],
         entities: [AtlasPublicEntity],
         posters: [String: AtlasPoster],
-        localized: AtlasLocalizedFeed?
+        localized: AtlasLocalizedFeed?,
+        workEditorial: [AtlasWorkEditorial] = [],
+        composerProfiles: [String: AtlasComposerProfile] = [:],
+        venueProfiles: [AtlasVenueProfile] = []
     ) -> AtlasGuide {
         let works = Dictionary(uniqueKeysWithValues: catalog.works.map { ($0.id, $0) })
         let venues = Dictionary(uniqueKeysWithValues: catalog.venues.map { ($0.id, $0) })
@@ -359,6 +433,22 @@ enum AtlasGuideAssembler {
                 : entityArt(entity.type, entity.id)
             if let art { artForEntities[entity.type + ":" + entity.id] = art }
         }
+        for profile in venueProfiles {
+            guard let venueID = profile.canonical_venue_id else { continue }
+            var art: AtlasArtwork?
+            if let file = profile.photo_file, let record = localized?.commons?[file] {
+                art = AtlasArtwork(url: record.path, alt: record.alt ?? profile.photo_alt,
+                    credit: record.credit ?? profile.photo_credit,
+                    license: record.license ?? profile.photo_license,
+                    sourceURL: record.source_url ?? profile.photo_source_url)
+            }
+            if art == nil, let license = profile.photo_license,
+               let credit = profile.photo_credit, let source = profile.photo_source_url {
+                art = AtlasArtwork(url: profile.photo_url, alt: profile.photo_alt,
+                    credit: credit, license: license, sourceURL: source)
+            }
+            if let art { artForEntities["theatre:" + venueID] = art }
+        }
         var festivalImages: [String: AtlasArtwork] = [:]
         for festival in festivals {
             var art: AtlasArtwork?
@@ -381,6 +471,7 @@ enum AtlasGuideAssembler {
 
         return AtlasGuide(reviewedOn: catalog.reviewedOn, events: events,
             entities: entities, festivals: festivals, festivalImages: festivalImages,
-            entityImages: artForEntities)
+            entityImages: artForEntities, workEditorial: workEditorial,
+            composerProfiles: composerProfiles, venueProfiles: venueProfiles)
     }
 }
