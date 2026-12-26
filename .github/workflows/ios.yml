@@ -22,9 +22,9 @@ jobs:
             echo "Escaped shell parameter expansion found" >&2
             exit 1
           fi
-      - name: Create app icon candidate
+      - name: Verify final app icon
         run: |
-          swift scripts/generate_app_icon.swift
+          swift scripts/verify_app_icon.swift
           test -s Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
           sips -g pixelWidth -g pixelHeight Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
       - name: Generate project
