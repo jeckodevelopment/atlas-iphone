@@ -258,10 +258,6 @@ struct GuideEventDetailView: View {
                     Link("Scheda completa su Opera+ Atlas", destination: link)
                 }
             }
-            if event.artwork != nil {
-                Section { ArtworkCreditsView(artwork: event.artwork) }
-                    .listRowBackground(Color.clear)
-            }
         }
         .navigationTitle("In scena")
         .navigationBarTitleDisplayMode(.inline)
@@ -275,27 +271,6 @@ struct GuideEventDetailView: View {
                 Image(systemName: store.isFavorite("event", id: event.id) ? "bookmark.fill" : "bookmark")
             }
             .accessibilityLabel(store.isFavorite("event", id: event.id) ? "Rimuovi dai preferiti" : "Salva tra i preferiti")
-        }
-    }
-}
-
-struct ArtworkCreditsView: View {
-    let artwork: AtlasArtwork?
-
-    var body: some View {
-        if let artwork {
-            VStack(alignment: .leading, spacing: 3) {
-                if let credit = artwork.credit, !credit.isEmpty {
-                    Text("Immagine: " + credit).font(.caption2).foregroundStyle(.secondary)
-                }
-                if let license = artwork.license, !license.isEmpty {
-                    Text("Licenza: " + license).font(.caption2).foregroundStyle(.secondary)
-                }
-                if let link = verifiedURL(artwork.sourceURL) {
-                    Link("Fonte dell'immagine", destination: link).font(.caption2)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -327,11 +302,6 @@ struct AtlasWorkEditorialSection: View {
                     if let librettist = editorial.history?.librettist, !librettist.isEmpty {
                         Text("Libretto: " + librettist).font(.subheadline).foregroundStyle(.secondary)
                     }
-                }
-            }
-            ForEach(Array((editorial.history?.sources ?? []).enumerated()), id: \.offset) { _, value in
-                if let source = verifiedURL(value) {
-                    Link("Fonte storica", destination: source).font(.caption)
                 }
             }
         }
@@ -517,11 +487,6 @@ struct GuideEntityDetailView: View {
                     if let biography = composer.biography, !biography.isEmpty {
                         Text(biography).font(.body)
                     }
-                    ForEach(Array((composer.sources ?? []).enumerated()), id: \.offset) { _, source in
-                        if let url = verifiedURL(source.url) {
-                            Link(source.label ?? "Fonte biografica", destination: url).font(.caption)
-                        }
-                    }
                 }
             }
 
@@ -569,10 +534,6 @@ struct GuideEntityDetailView: View {
             }
             if let link = verifiedURL(entity.url) {
                 Section { Link("Apri la scheda su Opera+ Atlas", destination: link) }
-            }
-            if artwork != nil {
-                Section { ArtworkCreditsView(artwork: artwork) }
-                    .listRowBackground(Color.clear)
             }
         }
         .navigationTitle(entity.type == "opera" ? "Opera" : entity.type == "theatre" ? "Teatro" : "Compositore")
@@ -638,10 +599,6 @@ struct GuideFestivalDetailView: View {
             }
             if let source = verifiedURL(festival.official_url) {
                 Section { Link("Sito ufficiale del festival", destination: source) }
-            }
-            if let artwork = guideStore.guide?.festivalImages[festival.id] {
-                Section { ArtworkCreditsView(artwork: artwork) }
-                    .listRowBackground(Color.clear)
             }
         }
         .navigationTitle("Festival")
