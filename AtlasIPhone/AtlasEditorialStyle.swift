@@ -78,7 +78,7 @@ struct AtlasIntroCard: View {
                 Text("In scena")
                     .font(.system(.largeTitle, design: .serif).weight(.medium))
                     .foregroundStyle(.white)
-                Text("Le prossime rappresentazioni d’opera in Italia e in Europa.")
+                Text("Le prossime rappresentazioni d’opera in Italia.")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
