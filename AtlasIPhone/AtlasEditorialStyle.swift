@@ -124,37 +124,40 @@ struct AtlasEventCard: View {
     let event: AtlasGuideEvent
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            GuideArtworkView(artwork: event.artwork, height: 100)
-            VStack(alignment: .leading, spacing: 5) {
-                AtlasEventCategoryLabel(category: event.category)
-                Text(event.title)
-                    .font(.system(.headline, design: .serif))
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let composer = event.composer, !composer.isEmpty {
-                    Text(composer)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                }
-                Text(event.location)
-                    .font(.caption)
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
-                HStack(spacing: 5) {
-                    Image(systemName: "calendar")
-                    Text(AtlasDates.label(event.nextDate))
-                    if event.dates.count > 1 {
-                        Text("·")
-                        Text("\(event.dates.count) date")
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 14) {
+                GuideArtworkView(artwork: event.artwork, height: 100)
+                VStack(alignment: .leading, spacing: 5) {
+                    AtlasEventCategoryLabel(category: event.category)
+                    Text(event.title)
+                        .font(.system(.headline, design: .serif))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let composer = event.composer, !composer.isEmpty {
+                        Text(composer)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
                     }
+                    Text(event.location)
+                        .font(.caption)
+                        .foregroundStyle(.primary)
+                        .lineLimit(2)
+                    HStack(spacing: 5) {
+                        Image(systemName: "calendar")
+                        Text(AtlasDates.label(event.nextDate))
+                        if event.dates.count > 1 {
+                            Text("·")
+                            Text("\(event.dates.count) date")
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 2)
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.top, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            AtlasArtworkCreditCaption(artwork: event.artwork)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
