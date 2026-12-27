@@ -18,7 +18,7 @@ The recording shows the upcoming performances list, opening a performance detail
 
 **2. Purpose and target audience**
 
-Opera+ Atlas is a free cultural guide for people interested in opera, including opera audiences, students and visitors planning to attend performances. It brings upcoming opera performances in Italy together with information about works, productions, theatres, composers and festivals. It helps users discover where and when performances take place and follow links to official information when available. It does not sell tickets.
+Opera+ Atlas is a free, non-commercial cultural guide for people interested in opera, including opera audiences, students and visitors planning to attend performances. It has no advertisements or paid features and generates no revenue. It brings upcoming opera performances in Italy together with information about works, productions, theatres, composers and festivals. It helps users discover where and when performances take place and follow links to official information when available. It does not sell tickets.
 
 **3. Setup and access**
 
@@ -38,7 +38,7 @@ The app has the same features in every region where it is available. The interfa
 
 Opera+ Atlas is not a service in a regulated industry and does not provide audio or video recordings of performances.
 
-The app displays third-party images published through Opera+ Atlas. The public credits page lists image attributions and source records: https://opera.plus/atlas/credits.html. **Before sending this reply, attach a rights schedule for every image displayed in the submitted build, with its source and the applicable public-domain status, license or written permission. Do not state that all images are cleared until that schedule has been verified.**
+The app displays third-party images published through Opera+ Atlas. For images carrying specific source conditions, a small image credit and source link appear in the relevant app page; the public credits page lists the broader attributions and source records: https://opera.plus/atlas/credits.html. The app is offered free of charge, without advertising or revenue, for cultural information and promotion. **Before sending this reply, attach a rights schedule for every image displayed in the submitted build, with its source and the applicable public-domain status, license or written permission. The app’s free, non-commercial operation and the display of credits do not by themselves establish reuse permission.**
 
 **7. In-App Purchase**
 
