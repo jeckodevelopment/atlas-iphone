@@ -91,6 +91,41 @@ struct GuideArtworkView: View {
     }
 }
 
+struct AtlasArtworkCreditCaption: View {
+    let artwork: AtlasArtwork?
+
+    var body: some View {
+        if let artwork, artwork.requiresInlineCredit,
+           let credit = artwork.credit, !credit.isEmpty {
+            Text("Credito immagine: " + credit)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+struct AtlasArtworkCreditSection: View {
+    let artwork: AtlasArtwork?
+
+    var body: some View {
+        if let artwork, artwork.requiresInlineCredit {
+            Section("Credito immagine") {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let credit = artwork.credit, !credit.isEmpty {
+                        Text(credit)
+                    }
+                    if let source = verifiedURL(artwork.sourceURL) {
+                        Link("Fonte dell’immagine", destination: source)
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 struct GuideEventRow: View {
     let event: AtlasGuideEvent
 
@@ -294,6 +329,7 @@ struct GuideEventDetailView: View {
                     Link("Scheda completa su Opera+ Atlas", destination: link)
                 }
             }
+            AtlasArtworkCreditSection(artwork: event.artwork)
         }
         .navigationTitle("In scena")
         .navigationBarTitleDisplayMode(.inline)
@@ -413,14 +449,17 @@ struct GuideExploreView: View {
                                 NavigationLink {
                                     GuideFestivalDetailView(festival: festival)
                                 } label: {
-                                    HStack {
-                                        GuideArtworkView(artwork: guide.festivalImages[festival.id], height: 68)
-                            .accessibilityHidden(true)
-                                        VStack(alignment: .leading) {
-                                            Text(festival.name).font(.headline)
-                                            Text([festival.city, festival.edition].compactMap { $0 }.joined(separator: " · "))
-                                                .font(.caption).foregroundStyle(.secondary)
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        HStack {
+                                            GuideArtworkView(artwork: guide.festivalImages[festival.id], height: 68)
+                                                .accessibilityHidden(true)
+                                            VStack(alignment: .leading) {
+                                                Text(festival.name).font(.headline)
+                                                Text([festival.city, festival.edition].compactMap { $0 }.joined(separator: " · "))
+                                                    .font(.caption).foregroundStyle(.secondary)
+                                            }
                                         }
+                                        AtlasArtworkCreditCaption(artwork: guide.festivalImages[festival.id])
                                     }
                                 }
                             }
@@ -434,16 +473,19 @@ struct GuideExploreView: View {
                                 NavigationLink {
                                     GuideEntityDetailView(entity: entity)
                                 } label: {
-                                    HStack {
-                                        GuideArtworkView(artwork: guide.entityImages[entity.type + ":" + entity.id],
-                                            height: 68)
-                                            .accessibilityHidden(true)
-                                        VStack(alignment: .leading) {
-                                            Text(entity.title).font(.headline)
-                                            if let subtitle = entity.subtitle {
-                                                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        HStack {
+                                            GuideArtworkView(artwork: guide.entityImages[entity.type + ":" + entity.id],
+                                                height: 68)
+                                                .accessibilityHidden(true)
+                                            VStack(alignment: .leading) {
+                                                Text(entity.title).font(.headline)
+                                                if let subtitle = entity.subtitle {
+                                                    Text(subtitle).font(.caption).foregroundStyle(.secondary)
+                                                }
                                             }
                                         }
+                                        AtlasArtworkCreditCaption(artwork: guide.entityImages[entity.type + ":" + entity.id])
                                     }
                                 }
                             }
@@ -595,6 +637,7 @@ struct GuideEntityDetailView: View {
             if let link = verifiedURL(entity.url) {
                 Section { Link("Apri la scheda su Opera+ Atlas", destination: link) }
             }
+            AtlasArtworkCreditSection(artwork: artwork)
         }
         .navigationTitle(entity.type == "opera" ? "Opera" : entity.type == "theatre" ? "Teatro" : "Compositore")
         .navigationBarTitleDisplayMode(.inline)
@@ -660,6 +703,7 @@ struct GuideFestivalDetailView: View {
             if let source = verifiedURL(festival.official_url) {
                 Section { Link("Sito ufficiale del festival", destination: source) }
             }
+            AtlasArtworkCreditSection(artwork: guideStore.guide?.festivalImages[festival.id])
         }
         .navigationTitle("Festival")
         .atlasBrandNavigation()
