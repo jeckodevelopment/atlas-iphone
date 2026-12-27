@@ -194,6 +194,31 @@ struct AtlasArtwork: Codable {
     let license: String?
     let sourceURL: String?
 
+    /// Some Atlas records carry source-specific conditions or explicitly unresolved reuse rights.
+    /// Their attribution is shown on the page that uses the image.
+    var requiresInlineCredit: Bool {
+        let metadata = [credit, license].compactMap { $0?.lowercased() }.joined(separator: " ")
+        let markers = [
+            "reuse rights not established",
+            "reuse_not_established",
+            "rights not established",
+            "rights reserved",
+            "diritti riservati",
+            "diritti non specificati",
+            "rights not specified",
+            "non verificat",
+            "non accertat",
+            "nessuna licenza dichiarata",
+            "nessuna licenza libera",
+            "non licenza libera",
+            "press material",
+            "press and media use",
+            "reproduction terms",
+            "uso editoriale su opera+ atlas"
+        ]
+        return markers.contains { metadata.contains($0) }
+    }
+
     static func allowedURL(_ value: String?) -> String? {
         guard let value else { return nil }
         if value.hasPrefix("/atlas/assets/images/") && !value.contains("..") {
