@@ -194,6 +194,21 @@ struct AtlasArtwork: Codable {
     let license: String?
     let sourceURL: String?
 
+    /// Returns an attribution only when the field contains a usable credit, not a rights-status note.
+    var inlineAttribution: String? {
+        guard let credit = credit?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !credit.isEmpty else { return nil }
+        let statusTerms = [
+            "reuse rights not established", "reuse_not_established", "rights not established",
+            "rights reserved", "diritti riservati", "diritti non specificati",
+            "rights not specified", "non verificat", "non accertat",
+            "nessuna licenza dichiarata", "nessuna licenza libera", "press material",
+            "press and media use", "reproduction terms"
+        ]
+        let normalized = credit.lowercased()
+        return statusTerms.contains(where: normalized.contains) ? nil : credit
+    }
+
     /// Some Atlas records carry source-specific conditions or explicitly unresolved reuse rights.
     /// Their attribution is shown on the page that uses the image.
     var requiresInlineCredit: Bool {
