@@ -202,7 +202,8 @@ struct AtlasArtwork: Codable {
             "reuse rights not established", "reuse_not_established", "rights not established",
             "rights reserved", "diritti riservati", "diritti non specificati",
             "rights not specified", "non verificat", "non accertat",
-            "nessuna licenza dichiarata", "nessuna licenza libera", "press material",
+            "nessuna licenza dichiarata", "nessuna licenza libera",
+            "nessuna licenza di riproduzione accertata", "press material",
             "press and media use", "reproduction terms"
         ]
         let normalized = credit.lowercased()
