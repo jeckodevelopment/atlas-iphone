@@ -22,7 +22,7 @@ Direzione grafica: **Alternativa B**, editoriale e più immersiva; intestazione 
 - **In scena** — produzioni con prossime recite, ricerca e filtri periodo/città/teatro, dettagli e collegamento ufficiale.
 - **Esplora** — opere, compositori, teatri, produzioni e festival, legati dalle identità canoniche.
 - **Preferiti** — locali su iPhone (nessun account/sincronizzazione obbligatori), con opere, recite, produzioni, teatri e festival salvati.
-- **Impostazioni** — città/periodo predefiniti, privacy e crediti, accessibili dall’ingranaggio nelle schermate principali.
+- **Impostazioni** — città/periodo predefiniti, privacy e informazioni sull’app, accessibili dall’ingranaggio nelle schermate principali.
 - Dettaglio opera → produzione → singole recite; eventi composti, dittici, coproduzioni e tournée conservano la propria identità.
 
 Fuori perimetro MVP: login, vendita in-app, notifiche push, community, backend dedicato, Android.
@@ -40,7 +40,7 @@ Feed pubblici versionati, già presenti nella repository upstream:
 - `public/catalog/venue-directory.json`: descrizione, storia, indirizzo e riferimenti fotografici delle sedi.
 - `site/composer-profiles.json` e `data/composer-local-media.json`: profili biografici, fonti e ritratti autorizzati dei compositori.
 
-Il client deve verificare schema, hash e consistenza prima di sostituire la cache valida; non deve mai inventare date, orari, spettacoli o URL. I feed sono storici e contengono anche eventi passati: filtrare sul giorno locale dell'evento, non sul fuso del telefono. L'app mostra tutte le immagini pubblicate dai feed e dai registri media di Atlas. Ogni scheda conserva in fondo l'attribuzione, la licenza e la fonte che Atlas fornisce per quell'immagine; non vengono aggiunte immagini editoriali hardcoded nell'app.
+Il client deve verificare schema, hash e consistenza prima di sostituire la cache valida; non deve mai inventare date, orari, spettacoli o URL. I feed sono storici e contengono anche eventi passati: filtrare sul giorno locale dell'evento, non sul fuso del telefono. L'app mostra tutte le immagini pubblicate dai feed e dai registri media di Atlas. Crediti, licenze e fonti editoriali restano consultabili nelle schede corrispondenti su Opera+ Atlas, raggiungibili dal link presente nell’app; non vengono aggiunte immagini editoriali hardcoded.
 
 ## Organizzazione del lavoro
 
