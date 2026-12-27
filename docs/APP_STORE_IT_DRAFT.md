@@ -1,23 +1,30 @@
-# Opera+ Atlas — scheda App Store (proposta editoriale)
+# Opera+ Atlas — materiali per la pubblicazione su App Store
 
-**Titolo proposto:** Opera+ Atlas
+## Metadati italiani
 
-**Sottotitolo proposto:** L'opera in scena in Italia
+- **Nome:** Opera+ Atlas
+- **Sottotitolo:** L'opera in scena in Italia
+- **Testo promozionale:** vedi `appstore/it-IT/promotional_text.txt`
+- **Descrizione:** vedi `appstore/it-IT/description.txt`
+- **Parole chiave:** vedi `appstore/it-IT/keywords.txt`
+- **Novità versione:** vedi `appstore/it-IT/whats_new.txt` (non richieste per la prima versione App Store)
+- **Icona:** `Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png` (1024×1024, verificata dalla CI)
 
-**Descrizione breve per TestFlight:**
-Esplora i teatri e le produzioni liriche, consulta le prossime recite, cerca un'opera o un compositore e salva le schede che ti interessano.
+## Screenshot
 
-**Descrizione estesa (bozza):**
-Opera+ Atlas è una guida gratuita per scoprire il teatro d'opera in Italia. Cerca gli spettacoli in programma per città e periodo, esplora opere, compositori, teatri e festival e consulta le date delle rappresentazioni. Le schede riuniscono i collegamenti alle fonti ufficiali e ai contenuti del catalogo Opera+ Atlas. Salva i tuoi preferiti direttamente sull'iPhone, senza creare un account.
+Il workflow **iOS simulator screenshots** compila l’app reale e genera schermate dal simulatore con dati e immagini live di Atlas, senza mockup. L’archivio scaricabile `atlas-iphone-simulator-screenshots` contiene:
 
-**App gratuita e senza pubblicità.** I dati sono aggiornati tramite il catalogo Opera+ Atlas; orari e disponibilità vanno confermati presso il teatro.
+- In scena
+- dettaglio di una produzione e di un’opera selezionate dal catalogo live
+- Esplora: compositori, teatri e produzioni
 
-### Materiale da produrre e verificare
+Per generare l’archivio si usa `scripts/capture_simulator_screenshots.sh`; i file sono PNG portrait da iPhone 16 Simulator. Apple richiede almeno uno screenshot per iPhone con Dynamic Island (display medio) e ne accetta fino a dieci per dimensione. La build corrente va quindi verificata contro i requisiti aggiornati di App Store Connect prima del caricamento.
 
-- Icona finale (non ancora creata; evitare un'icona generica o provvisoria nelle build inviate ad Apple).
-- Screenshot **reali** del simulatore e di un iPhone: In scena, dettaglio produzione, recite, Esplora, Preferiti. Non creare screenshot simulati come immagini effettive dell'app.
-- URL supporto istituzionale e informativa privacy dedicata alla app **da pubblicare**.
-- Autorizzazione all'utilizzo del nome Opera+ Atlas e dei media dal relativo titolare.
-- Classificazione età e dichiarazioni sulle app privacy completate in App Store Connect.
+## Elementi da completare prima dell’invio ad Apple
 
-La scheda è una **bozza da approvare**, non è stata trasmessa ad Apple.
+- Pubblicare e verificare una **Privacy Policy definitiva** e un **URL di supporto**. Le pagine in `web/privacy` e `web/support` sono bozze non pubblicate e contengono segnaposto o canali ancora da confermare.
+- Inserire i dati effettivi del titolare del trattamento e il contatto privacy/supporto.
+- Completare classificazione età, dichiarazioni App Privacy e diritti sui media in App Store Connect.
+- Caricare una build firmata e verificare i materiali sul dispositivo e nella pagina App Store Connect.
+
+Il testo App Store descrive le funzioni implementate; non contiene riferimenti a una “versione di prova”.

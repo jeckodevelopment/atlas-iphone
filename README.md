@@ -46,7 +46,7 @@ Il client deve verificare schema, hash e consistenza prima di sostituire la cach
 
 La progettazione e i criteri di accettazione sono tracciati nelle issue di **questa repository**. Ogni sviluppo avviene su branch e pull request qui, con test e revisione. Qualsiasi necessità di esporre nuovi dati si apre separatamente su Atlas, senza toccarne la funzionalità.
 
-**Stato:** primo scaffold SwiftUI in [PR #2](https://github.com/jeckodevelopment/atlas-iphone/pull/2). È un prototipo tecnico, non un MVP completo né una release: programmi composti, gruppi di produzioni, festival, immagini autorizzate e biglietterie richiedono completamento. Riferimento precedente: [opera-atlas#1081](https://github.com/jeckodevelopment/opera-atlas/issues/1081).
+**Stato:** app iOS SwiftUI con catalogo live Atlas, schede di opere/produzioni/teatri/compositori/festival, preferiti locali e schermata di avvio. Build e test del simulatore passano in CI. I materiali App Store sono in `appstore/`; per la distribuzione restano da pubblicare gli URL definitivi di privacy e supporto e completare le dichiarazioni App Store Connect.
 
 ## Avvio in Xcode
 
