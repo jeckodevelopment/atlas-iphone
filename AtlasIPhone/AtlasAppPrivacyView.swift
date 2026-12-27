@@ -14,7 +14,7 @@ struct AtlasAppPrivacyView: View {
                 Text("Le richieste di rete possono rendere visibili ai gestori dei server l'indirizzo IP e altri dati tecnici ordinari della connessione.")
             }
             Section("Crediti delle immagini") {
-                Text("Le immagini sono fornite dai cataloghi pubblici di Opera+ Atlas. La pagina dei crediti raccoglie attribuzioni e fonti; per le condizioni di riutilizzo va consultata la licenza indicata alla singola fonte.")
+                Text("L’app è gratuita e senza pubblicità. Le immagini sono fornite dai cataloghi pubblici di Opera+ Atlas. Per quelle con condizioni specifiche, il credito e il link alla fonte compaiono anche nelle schede che le usano; gli altri crediti e le fonti sono raccolti nella pagina completa.")
                 Link(
                     "Crediti e fonti su Opera+ Atlas",
                     destination: URL(string: "https://opera.plus/atlas/credits.html")!
