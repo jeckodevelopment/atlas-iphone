@@ -2,18 +2,56 @@ import SwiftUI
 
 struct GuideRootView: View {
     @EnvironmentObject private var guideStore: AtlasGuideStore
+    @State private var selectedTab: String = Self.screenshotTab
+    @State private var screenshotEvent: AtlasGuideEvent?
+    @State private var screenshotEntity: AtlasPublicEntity?
+    @State private var screenshotDestinationHandled = false
+
+    private static var screenshotTab: String {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "--atlas-screenshot-tab"),
+              arguments.indices.contains(index + 1) else { return "scene" }
+        let value = arguments[index + 1]
+        return ["scene", "explore", "favorites"].contains(value) ? value : "scene"
+    }
 
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             GuideInScenaView()
                 .tabItem { Label("In scena", systemImage: "theatermasks") }
+                .tag("scene")
             GuideExploreView()
                 .tabItem { Label("Esplora", systemImage: "magnifyingglass") }
+                .tag("explore")
             GuideFavoritesView()
                 .tabItem { Label("Preferiti", systemImage: "bookmark") }
+                .tag("favorites")
         }
         .tint(AtlasEditorialStyle.accent)
         .environmentObject(guideStore)
+        .task(id: guideStore.guide?.reviewedOn) {
+            guard !screenshotDestinationHandled, let guide = guideStore.guide else { return }
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "--atlas-screenshot-detail"),
+                  arguments.indices.contains(index + 1) else { return }
+            screenshotDestinationHandled = true
+            switch arguments[index + 1] {
+            case "production":
+                screenshotEvent = guide.upcoming(in: 365, city: "Tutta Italia", matching: "").first
+            case "opera":
+                screenshotEntity = guide.entities.first {
+                    $0.type == "opera" && guide.workEditorialByID[$0.id] != nil
+                }
+            default:
+                break
+            }
+        }
+        .sheet(item: $screenshotEvent) { event in
+            NavigationStack { GuideEventDetailView(event: event) }
+        }
+        .sheet(item: $screenshotEntity) { entity in
+            NavigationStack { GuideEntityDetailView(entity: entity) }
+        }
     }
 }
 struct GuideArtworkView: View {
@@ -339,9 +377,17 @@ struct GuideCategoryPicker: View {
 
 struct GuideExploreView: View {
     @EnvironmentObject private var guideStore: AtlasGuideStore
-    @State private var selected = "Opere"
+    @State private var selected: String = Self.screenshotCategory
     @State private var search = ""
     private let categories = ["Opere", "Compositori", "Teatri", "Produzioni", "Festival"]
+
+    private static var screenshotCategory: String {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "--atlas-screenshot-category"),
+              arguments.indices.contains(index + 1) else { return "Opere" }
+        let value = arguments[index + 1]
+        return ["Opere", "Compositori", "Teatri", "Produzioni", "Festival"].contains(value) ? value : "Opere"
+    }
 
     var body: some View {
         NavigationStack {
