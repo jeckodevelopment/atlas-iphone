@@ -157,7 +157,6 @@ struct AtlasEventCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            AtlasArtworkCreditCaption(artwork: event.artwork)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
