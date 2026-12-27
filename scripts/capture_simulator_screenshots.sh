@@ -8,7 +8,7 @@ cd "$ROOT"
 OUTPUT="${1:-$ROOT/build/screenshots}"
 mkdir -p "$OUTPUT"
 
-swift scripts/generate_app_icon.swift
+swift scripts/verify_app_icon.swift
 DERIVED="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/atlas-iphone-screenshots-derived"
 xcodebuild -project AtlasIPhone.xcodeproj -scheme AtlasIPhone \
   -configuration Debug -sdk iphonesimulator \
@@ -34,13 +34,26 @@ xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi \
     --wifiMode active --wifiBars 3 --batteryState charged --batteryLevel 100 || true
 xcrun simctl install "$UDID" "$APP"
 xcrun simctl ui "$UDID" appearance light
-xcrun simctl launch "$UDID" plus.opera.atlasiphone
+BUNDLE_ID="plus.opera.atlasiphone"
+xcrun simctl launch "$UDID" "$BUNDLE_ID"
 
-# Catalogue and image requests are real HTTP requests; on a failed network
-# connection the screenshot truthfully shows the app's offline/error state.
+# Catalogue and image requests are real HTTP requests. Wait for the live Atlas
+# feeds once; subsequent launches reuse the verified on-device cache.
 sleep "${ATLAS_CAPTURE_SETTLE_SECONDS:-40}"
-xcrun simctl io "$UDID" screenshot "$OUTPUT/in-scena-light.png"
-xcrun simctl ui "$UDID" appearance dark
-sleep 3
-xcrun simctl io "$UDID" screenshot "$OUTPUT/in-scena-dark.png"
-echo "Simulator screenshots saved under $OUTPUT"
+xcrun simctl io "$UDID" screenshot "$OUTPUT/in-scena.png"
+
+capture_screen() {
+  local name="$1"
+  shift
+  xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" "$@" >/dev/null
+  sleep 5
+  xcrun simctl io "$UDID" screenshot "$OUTPUT/$name.png"
+}
+
+capture_screen "produzione" --atlas-screenshot-detail production
+capture_screen "opera" --atlas-screenshot-detail opera
+capture_screen "esplora-compositori" --atlas-screenshot-tab explore --atlas-screenshot-category Compositori
+capture_screen "esplora-teatri" --atlas-screenshot-tab explore --atlas-screenshot-category Teatri
+capture_screen "esplora-produzioni" --atlas-screenshot-tab explore --atlas-screenshot-category Produzioni
+
+echo "Genuine app screenshots saved under $OUTPUT"
