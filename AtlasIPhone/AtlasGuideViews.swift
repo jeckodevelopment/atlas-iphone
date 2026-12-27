@@ -91,32 +91,20 @@ struct GuideArtworkView: View {
     }
 }
 
-struct AtlasArtworkCreditCaption: View {
-    let artwork: AtlasArtwork?
-
-    var body: some View {
-        if let artwork, artwork.requiresInlineCredit,
-           let credit = artwork.credit, !credit.isEmpty {
-            Text("Credito immagine: " + credit)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
 struct AtlasArtworkCreditSection: View {
     let artwork: AtlasArtwork?
 
     var body: some View {
         if let artwork, artwork.requiresInlineCredit {
-            Section("Credito immagine") {
+            Section("Crediti immagine") {
                 VStack(alignment: .leading, spacing: 4) {
-                    if let credit = artwork.credit, !credit.isEmpty {
-                        Text(credit)
+                    if let credit = artwork.inlineAttribution {
+                        Text("Immagine: " + credit)
                     }
                     if let source = verifiedURL(artwork.sourceURL) {
                         Link("Fonte dell’immagine", destination: source)
+                    } else {
+                        Text("Attribuzione e informazioni dell’immagine sono disponibili nella scheda corrispondente su Opera+ Atlas.")
                     }
                 }
                 .font(.caption)
@@ -459,7 +447,6 @@ struct GuideExploreView: View {
                                                     .font(.caption).foregroundStyle(.secondary)
                                             }
                                         }
-                                        AtlasArtworkCreditCaption(artwork: guide.festivalImages[festival.id])
                                     }
                                 }
                             }
@@ -485,7 +472,6 @@ struct GuideExploreView: View {
                                                 }
                                             }
                                         }
-                                        AtlasArtworkCreditCaption(artwork: guide.entityImages[entity.type + ":" + entity.id])
                                     }
                                 }
                             }
@@ -792,11 +778,31 @@ struct GuideSettingsView: View {
                     } label: {
                         Label("Privacy dell’app", systemImage: "hand.raised")
                     }
+                    NavigationLink {
+                        AtlasImageCreditsView()
+                    } label: {
+                        Label("Crediti delle immagini", systemImage: "photo.on.rectangle.angled")
+                    }
                 }
             }
             .navigationTitle("Impostazioni")
             .navigationBarTitleDisplayMode(.inline)
             .atlasBrandNavigation()
+    }
+}
+
+private struct AtlasImageCreditsView: View {
+    var body: some View {
+        List {
+            Section {
+                Text("La pagina completa di Opera+ Atlas raccoglie i crediti e le fonti delle immagini pubblicate nel catalogo.")
+                Link("Apri crediti e fonti su Opera+ Atlas",
+                     destination: URL(string: "https://opera.plus/atlas/credits.html")!)
+            }
+        }
+        .navigationTitle("Crediti immagini")
+        .navigationBarTitleDisplayMode(.inline)
+        .atlasBrandNavigation()
     }
 }
 
