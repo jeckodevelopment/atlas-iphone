@@ -104,14 +104,13 @@ struct GuideInScenaView: View {
     @EnvironmentObject private var guideStore: AtlasGuideStore
     @AppStorage("atlas.preferredCity") private var city = "Tutta Italia"
     @State private var days = 30
-    @State private var query = ""
 
     var body: some View {
         NavigationStack {
             Group {
                 if let guide = guideStore.guide {
                     List {
-                        let events = guide.upcoming(in: days, city: city, matching: query)
+                        let events = guide.upcoming(in: days, city: city, matching: "")
                         AtlasIntroCard(count: events.count, city: city)
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
@@ -170,7 +169,6 @@ struct GuideInScenaView: View {
             }
             .navigationTitle("In scena")
             .atlasBrandNavigation()
-            .searchable(text: $query, prompt: "Opera, compositore o teatro")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink { GuideCalendarView() } label: { Image(systemName: "calendar") }
@@ -571,7 +569,23 @@ struct GuideEntityDetailView: View {
                 }
             }
 
-            if !relatedEvents.isEmpty {
+            if entity.type == "composer" {
+                Section("Prossime rappresentazioni") {
+                    if relatedEvents.isEmpty {
+                        ContentUnavailableView(
+                            "Nessuna recita in programma",
+                            systemImage: "calendar.badge.exclamationmark",
+                            description: Text("Al momento non risultano recite in programma su Opera+ Atlas.")
+                        )
+                    } else {
+                        ForEach(relatedEvents) { event in
+                            NavigationLink { GuideEventDetailView(event: event) } label: {
+                                GuideEventRow(event: event)
+                            }
+                        }
+                    }
+                }
+            } else if !relatedEvents.isEmpty {
                 Section(entity.type == "theatre" ? "Prossime produzioni" : "Prossime rappresentazioni") {
                     ForEach(relatedEvents) { event in
                         NavigationLink { GuideEventDetailView(event: event) } label: { GuideEventRow(event: event) }
